@@ -8,7 +8,7 @@ const {
   parseAddress
 } = require('../utils/studentHelper');
 
-const { uploadProfilePic, uploadPhotos, deleteFromCloudinary } = require('../utils/cloudinaryHelper');
+const { uploadProfilePic, uploadPhotos,uploadDocuments, deleteFromCloudinary, deleteDocumentsFromCloudinary } = require('../utils/cloudinaryHelper');
 const logger = require("../utils/logger");
 
 // Get student by ID
@@ -51,6 +51,7 @@ exports.getNewRegisteredStudents = async (req, res) => {
 exports.addStudentDetails = async (req, res) => {
   let profilePic = null;
   let photos = [];
+  let documents = [];
   try {
     const {
       userId,
@@ -90,6 +91,10 @@ exports.addStudentDetails = async (req, res) => {
       photos = await uploadPhotos(req.files.photos);
     }
 
+    if (req.files?.documents?.length) {
+      documents = await uploadDocuments(req.files.documents);
+    }
+
     student = new Student({
       user: userId,
       rollNo,
@@ -103,6 +108,7 @@ exports.addStudentDetails = async (req, res) => {
       guardianContact,
       profilePic,
       photos,
+      documents,
       createdBy: req.user.email,
       updatedBy: req.user.email,
     });
@@ -114,6 +120,9 @@ exports.addStudentDetails = async (req, res) => {
   } catch (error) {
     if (photos.length) {
       await deleteFromCloudinary(photos);
+    }
+    if (documents.length) {
+      await deleteDocumentsFromCloudinary(documents);
     }
     res.status(500).json({
       message: "Error adding student details",
@@ -128,6 +137,7 @@ exports.createNewStudent = async (req, res) => {
   session.startTransaction();
   let profilePic = null;
   let photos = [];
+  let documents = [];
   try {
     const {
       name, email, rollNo, enrollmentNo, courses, dob, gender,
@@ -141,6 +151,11 @@ exports.createNewStudent = async (req, res) => {
 
     profilePic = profilePicFile ? await uploadProfilePic(profilePicFile) : null;
     photos = photosFiles ? await uploadPhotos(photosFiles) : [];
+
+    // Upload new documents (images + PDFs)
+    documents = req.files?.documents?.length
+      ? await uploadDocuments(req.files.documents)
+      : [];
 
     const user = new User({
       name,
@@ -164,6 +179,7 @@ exports.createNewStudent = async (req, res) => {
       guardianName,
       guardianContact,
       photos,
+      documents,
       createdBy: req.user.email,
       updatedBy: req.user.email
     });
@@ -177,6 +193,9 @@ exports.createNewStudent = async (req, res) => {
   } catch (err) {
     if(profilePic) await deleteFromCloudinary([profilePic]);
     if(photos) await deleteFromCloudinary(photos);
+    if (documents.length) {
+      await deleteDocumentsFromCloudinary(documents);
+    }
 
     await session.abortTransaction();
     session.endSession();
@@ -193,14 +212,25 @@ exports.updateStudent = async (req, res) => {
   let uploadedNewPhotos = [];
   let oldProfilePic = null;
   let deletePhotosUrls = [];
+  let uploadedNewDocuments = [];
+  let deleteDocumentsList = []; 
 
   try {
     const { id } = req.params;
     const student = await Student.findById(id).populate("user");
     if (!student) return res.status(404).json({ message: "Student not found" });
 
-    student.user.name = req.body.name;
-    student.user.email = req.body.email;
+    const hasField = (field) =>
+      Object.prototype.hasOwnProperty.call(req.body, field);
+
+    // Update user fields only when they are included in the request.
+    if (hasField('name')) {
+      student.user.name = req.body.name;
+    }
+
+    if (hasField('email')) {
+      student.user.email = req.body.email;
+    }
 
     // Profile pic update
     if (req.files?.profilePic?.[0]) {
@@ -217,6 +247,14 @@ exports.updateStudent = async (req, res) => {
       }
     }
 
+    // Upload new documents (images + PDFs)
+    if (req.files?.documents?.length) {
+      uploadedNewDocuments = await uploadDocuments(req.files.documents);
+
+      student.documents.push(...uploadedNewDocuments);
+    }
+
+
     // Photos delete (request-based)
     deletePhotosUrls = req.body.deletePhotosUrls ? JSON.parse(req.body.deletePhotosUrls) : [];
     if (deletePhotosUrls.length) {
@@ -224,15 +262,32 @@ exports.updateStudent = async (req, res) => {
       student.photos = student.photos.filter(url => !deletePhotosUrls.includes(url));
     }
 
-    student.rollNo = req.body.rollNo;
-    student.enrollmentNo = req.body.enrollmentNo;
-    student.courses = parseCourses(req.body.courses);
-    student.dob = parseDate(req.body.dob);
-    student.gender = req.body.gender;
-    student.phone = req.body.phone;
-    student.address = parseAddress(req.body.address);
-    student.guardianName = req.body.guardianName;
-    student.guardianContact = req.body.guardianContact;
+    // Delete selected documents by MongoDB subdocument IDs
+    const deleteDocumentIds = req.body.deleteDocumentIds ? JSON.parse(req.body.deleteDocumentIds) : [];
+
+    if (!Array.isArray(deleteDocumentIds)) {
+      throw new Error('Invalid document IDs');
+    }
+
+    if (deleteDocumentIds.length) {
+      deleteDocumentsList = student.documents.filter(doc =>
+        deleteDocumentIds.includes(doc._id.toString()));
+
+      student.documents = student.documents.filter(
+        doc => !deleteDocumentIds.includes(doc._id.toString()));
+    }
+
+    // Update only fields provided in the request.
+    if (hasField('rollNo')) student.rollNo = req.body.rollNo;
+    if (hasField('enrollmentNo')) student.enrollmentNo = req.body.enrollmentNo;
+    if (hasField('courses')) student.courses = parseCourses(req.body.courses);
+    if (hasField('dob')) student.dob = parseDate(req.body.dob);
+    if (hasField('gender')) student.gender = req.body.gender;
+    if (hasField('phone')) student.phone = req.body.phone;
+    if (hasField('address')) student.address = parseAddress(req.body.address);
+    if (hasField('guardianName')) student.guardianName = req.body.guardianName;
+    if (hasField('guardianContact')) student.guardianContact = req.body.guardianContact;
+
     student.updatedBy = req.user.email;
 
     await student.user.save({ session });
@@ -248,6 +303,10 @@ exports.updateStudent = async (req, res) => {
       await deleteFromCloudinary(deletePhotosUrls);
     }
 
+    if (deleteDocumentsList.length) {
+      await deleteDocumentsFromCloudinary(deleteDocumentsList);
+    }
+
     res.json({ message: "Student updated successfully", student: updatedStudent });
   } catch (err) {
     await session.abortTransaction();
@@ -261,6 +320,10 @@ exports.updateStudent = async (req, res) => {
       await deleteFromCloudinary(uploadedNewPhotos);
     }
 
+    if (uploadedNewDocuments.length) {
+      await deleteDocumentsFromCloudinary(uploadedNewDocuments);
+    }
+
     res.status(500).json({ message: "Error updating student", error: err.message });
   }
 };
@@ -269,6 +332,7 @@ exports.updateStudent = async (req, res) => {
 exports.uploadDocuments = async (req, res) => {
   const { id } = req.user;
   let uploaded = [];
+  let uploadedDocuments = [];
   try {
     const student = await Student.findOne({ user: id });
     if (!student) {
@@ -283,6 +347,20 @@ exports.uploadDocuments = async (req, res) => {
       uploaded = await uploadPhotos(files); // your helper function
       student.photos.push(...uploaded);
     }
+    
+    // New document upload
+    const documentFiles = req.files?.documents || [];
+
+    if (documentFiles.length) {
+      uploadedDocuments = await uploadDocuments(documentFiles);
+      student.documents.push(...uploadedDocuments);
+    }
+
+    if (!uploadedPhotos.length && !uploadedDocuments.length) {
+      return res.status(400).json({
+        message: "Please select at least one document"
+      });
+    }
 
     const updatedStudent = await student.save();
     res.json({
@@ -291,6 +369,7 @@ exports.uploadDocuments = async (req, res) => {
     });
   } catch (err) {
     if(uploaded.length) await deleteFromCloudinary(uploaded);
+    if (uploadedDocuments.length)await deleteDocumentsFromCloudinary(uploadedDocuments);
     res.status(500).json({ message: "Error uploading documents", error: err.message });
   }
 };
@@ -315,6 +394,14 @@ exports.deleteStudent = async (req, res) => {
                 error: err.message,
                 stack: err.stack
             });      }
+    }
+
+    // Delete all new documents from Cloudinary
+    const documentsToDelete = Array.isArray(student.documents)
+      ? student.documents : [];
+
+    if (documentsToDelete.length) {
+      await deleteDocumentsFromCloudinary(documentsToDelete);
     }
 
     await Student.deleteOne({ _id: student._id });

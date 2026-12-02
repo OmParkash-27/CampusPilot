@@ -20,6 +20,43 @@ const courseSchema = new mongoose.Schema({
   }
 }, { _id: false });
 
+const documentSchema = new mongoose.Schema({
+  originalName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  url: {
+    type: String,
+    required: true
+  },
+  publicId: {
+    type: String,
+    required: true
+  },
+  mimeType: {
+    type: String,
+    required: true
+  },
+  format: {
+    type: String,
+    required: true
+  },
+  size: {
+    type: Number,
+    required: true
+  },
+  resourceType: {
+    type: String,
+    enum: ['image', 'raw'],
+    default: 'image'
+  },
+  uploadedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const studentSchema = new mongoose.Schema({
   user: {
     type: mongoose.Schema.Types.ObjectId,
@@ -49,7 +86,12 @@ const studentSchema = new mongoose.Schema({
   },
   guardianName: { type: String },
   guardianContact: { type: String },
+  //we can remove photos field later, cos we're using documents field now 
   photos: [{ type: String }],
+  documents: {
+    type: [documentSchema],
+    default: []
+  },
   createdBy: {
     type: String,
     required: true

@@ -59,7 +59,7 @@ export class UploadStudentFiles implements OnInit {
     const formData = new FormData();
     if (!event.files || event.files.length === 0) return;
     for (let file of event.files) {
-      formData.append('photos', file);
+      formData.append('documents', file);
     }
     this.fileService.uploadDocs(formData).subscribe({
       next: () => this.router.navigate(['student/dashboard']),

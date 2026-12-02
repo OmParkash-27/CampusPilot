@@ -335,22 +335,44 @@
     appendTo="body">
 
     @if (previewDoc) {
-      <div class="vd-preview">
-
-        @if (previewDoc.type === 'image') {
-          <div class="vd-preview__img-wrap">
-            <img
-              [src]="previewDoc.url"
-              [alt]="previewDoc.name"
-              class="vd-preview__img" />
+      <div class="vd-preview">        
+      @if (previewDoc.type === 'image') {
+        <div class="vd-preview__img-wrap">
+          <img
+            [src]="previewDoc.url"
+            [alt]="previewDoc.name"
+            class="vd-preview__img" />
+        </div>
+      } @else if (previewDoc.type === 'pdf') {
+        @if (getPdfPreviewUrl(previewDoc); as pdfUrl) {
+          <div class="vd-preview__pdf-wrap">
+            <iframe
+              [src]="pdfUrl"
+              [title]="previewDoc.name"
+              class="vd-preview__pdf"
+              width="100%"
+              height="600">
+            </iframe>
           </div>
         } @else {
           <div class="vd-preview__no-preview">
-            <i [class]="getTypeIcon(previewDoc.type)"></i>
-            <p>Preview not available for this file type.</p>
-            <p class="vd-preview__hint">Use the download button to open the file.</p>
+            <i class="pi pi-file-pdf"></i>
+            <p>PDF preview is unavailable.</p>
+            <p class="vd-preview__hint">
+              Use the download button to open the document.
+            </p>
           </div>
         }
+      } @else {
+        <div class="vd-preview__no-preview">
+          <i [class]="getTypeIcon(previewDoc.type)"></i>
+          <p>Preview not available for this file type.</p>
+          <p class="vd-preview__hint">
+            Use the download button to open the file.
+          </p>
+        </div>
+      }
+
 
         <!-- Dialog footer actions -->
         <div class="vd-preview__actions">

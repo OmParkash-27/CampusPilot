@@ -19,6 +19,7 @@ import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ViewDocumentsService } from './view-documents.service';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 // ── Document model ────────────────────────────────────────────────────────────
 export interface DocumentItem {
@@ -29,17 +30,22 @@ export interface DocumentItem {
   thumbnailUrl: string;    // same URL — Cloudinary serves the image directly
 }
 
-export type DocType = 'image' | 'pdf' | 'other' | String;
+export type DocType = 'image' | 'pdf' | 'other';
 
 type FilterType = 'all' | DocType;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-function detectType(url: string): DocType {
-  const lower = url.toLowerCase();
-  if (/\.(jpg|jpeg|png|gif|webp|bmp|svg)(\?|$)/.test(lower)) return 'image';
-  if (/\.pdf(\?|$)/.test(lower)) return 'pdf';
-  return 'image'; // Cloudinary student photos are always images
+
+function detectType(mimeType?: string, format?: string): DocType {
+  if (mimeType?.startsWith('image/')) return 'image';
+
+  if (
+    mimeType === 'application/pdf' ||
+    format?.toLowerCase() === 'pdf'
+  ) { return 'pdf';}
+  return 'other';
 }
+
 
 @Component({
   selector: 'app-view-documents',
@@ -63,6 +69,7 @@ function detectType(url: string): DocType {
 })
 export class ViewDocuments implements OnInit {
   private service = inject(ViewDocumentsService);
+  private sanitizer = inject(DomSanitizer);
   router = inject(Router);
 
   // ── State ──────────────────────────────────────────────────────────────────
@@ -76,7 +83,7 @@ export class ViewDocuments implements OnInit {
   searchTerm: WritableSignal<string> = signal('');
   activeFilter: WritableSignal<FilterType> = signal('all');
 
-  filterOptions = [
+  filterOptions: { label: string; value: FilterType }[] = [
     { label: 'All Documents', value: 'all' },
     { label: 'Images',        value: 'image' },
     { label: 'PDFs',          value: 'pdf' },
@@ -113,16 +120,36 @@ export class ViewDocuments implements OnInit {
         this.studentName.set(res?.user?.name ?? '');
         this.rollNo.set(res?.rollNo ?? '');
 
+        // photos support previous stored photos logic in DB 
+        // we can remove it later because now photos & docs will store in documents.
         const photos: string[] = res?.photos ?? [];
-        const docs: DocumentItem[] = photos.map((url, i) => ({
-          index:        i + 1,
+        const uploadedDocuments = res?.documents ?? [];
+
+        // Keep support for previously uploaded photos.
+        const legacyDocs: DocumentItem[] = photos.map((url, i) => ({
+          index: i + 1,
           url,
-          name:         `Document ${i + 1}`,
-          type:         detectType(url),
+          name: `Legacy Document ${i + 1}`,
+          type: 'image',
           thumbnailUrl: url,
         }));
 
-        this.allDocs.set(docs);
+        // Read newly uploaded images and PDFs.
+        const newDocs: DocumentItem[] = uploadedDocuments.map(
+          (doc: any, i: number) => {
+            const type = detectType(doc.mimeType, doc.format);
+
+            return {
+              index: legacyDocs.length + i + 1,
+              url: doc.url,
+              name: doc.originalName || `Document ${i + 1}`,
+              type,
+              thumbnailUrl: type === 'image' ? doc.url : ''
+            };
+          }
+        );
+
+        this.allDocs.set([...legacyDocs, ...newDocs]);
         this.loading.set(false);
       },
       error: () => {
@@ -152,6 +179,21 @@ export class ViewDocuments implements OnInit {
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
+  }
+
+  getPdfPreviewUrl(doc: DocumentItem): SafeResourceUrl | null {
+    if (doc.type !== 'pdf') return null;
+
+    try {
+      const url = new URL(doc.url);
+
+      // Only trust Cloudinary-hosted documents.
+      if (url.protocol !== 'https:' || !url.hostname.endsWith('cloudinary.com')) return null;
+
+      return this.sanitizer.bypassSecurityTrustResourceUrl(doc.url);
+    } catch {
+      return null;
+    }
   }
 
   setFilter(value: FilterType): void {

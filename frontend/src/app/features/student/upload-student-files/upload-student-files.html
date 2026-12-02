@@ -1,26 +1,76 @@
+
 <div class="card flex justify-content-center align-items-center flex-column bg-gray-100 p-3 w-full min-h-full gap-7">
+
+    <!-- Existing uploaded image gallery -->
     <div class="flex justify-content-center lg:w-9" style="width: 80%;">
-            <div *ngIf="photos() && photos().length > 0" class="grid grid-cols-12 gap-4 justify-content-center" style="background: linear-gradient(353deg, black, #00000000); padding: 1rem;">
-                <div *ngFor="let image of photos(); let index = index" class="col-span-4 flex justify-content-center align-items-center" key="index" style="background: linear-gradient(353deg, black, #00000000);">
-                    <img [src]="image" [alt]="image.alt" style="cursor: pointer; max-height: 60px; object-fit: contain;"
-                        (click)="imageClick(index)" width="100" />
-                </div>
+
+        <div *ngIf="photos() && photos().length > 0"
+            class="grid grid-cols-12 gap-4 justify-content-center"
+            style="background: linear-gradient(353deg, black, #00000000); padding: 1rem;">
+
+            <div *ngFor="let image of photos(); let index = index"
+                class="col-span-4 flex justify-content-center align-items-center"
+                style="background: linear-gradient(353deg, black, #00000000);">
+
+                <img [src]="image"
+                    [alt]="'Student document ' + (index + 1)"
+                    style="cursor: pointer; max-height: 60px; object-fit: contain;"
+                    (click)="imageClick(index)"
+                    width="100" />
             </div>
-            <p-galleria [value]="photos()" [(visible)]="displayCustom!" [(activeIndex)]="activeIndex"
-                [responsiveOptions]="responsiveOptions" [containerStyle]="{ 'max-width': '850px' }" [numVisible]="7"
-                [circular]="true" [fullScreen]="true" [showItemNavigators]="true" [showThumbnails]="false">
-                <ng-template #item let-item>
-                    <img [src]="item" style="width: 100%; display: block;" />
-                </ng-template>
-            </p-galleria>
-    </div>
-    <div class="flex justify-content-center w-full">
-        <p-fileupload name="demo[]"  (uploadHandler)="onUpload($event)"
-            customUpload="true" [multiple]="true" fileLimit="10"
-            accept="image/*" maxFileSize="1000000" mode="advanced">
-            <ng-template #empty>
-                <div>Drag and drop files to here to upload.</div>
+        </div>
+
+        <p-galleria
+            [value]="photos()"
+            [(visible)]="displayCustom!"
+            [(activeIndex)]="activeIndex"
+            [responsiveOptions]="responsiveOptions"
+            [containerStyle]="{ 'max-width': '850px' }"
+            [numVisible]="7"
+            [circular]="true"
+            [fullScreen]="true"
+            [showItemNavigators]="true"
+            [showThumbnails]="false">
+
+            <ng-template #item let-item>
+                <img [src]="item" style="width: 100%; display: block;" />
             </ng-template>
+
+        </p-galleria>
+    </div>
+
+    <!-- Document upload -->
+    <div class="flex justify-content-center w-full">
+
+        <p-fileupload
+            name="documents"
+            (uploadHandler)="onUpload($event)"
+            [customUpload]="true"
+            [multiple]="true"
+            [fileLimit]="10"
+            accept=".jpg,.jpeg,.png,.webp,.pdf"
+            [maxFileSize]="2000000"
+            mode="advanced">
+
+            <ng-template #empty>
+                <div class="flex flex-column align-items-center gap-3 p-4">
+                    <i class="pi pi-cloud-upload text-4xl"></i>
+
+                    <h3>Upload Student Documents</h3>
+
+                    <p>Drag and drop your files here or browse</p>
+
+                    <small class="text-secondary">
+                        Supported formats: JPG, JPEG, PNG, WEBP, PDF
+                    </small>
+
+                    <small class="text-secondary">
+                        Maximum file size: 2 MB per file
+                    </small>
+                </div>
+            </ng-template>
+
         </p-fileupload>
+
     </div>
 </div>
