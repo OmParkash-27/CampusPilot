@@ -19,10 +19,6 @@ const verifyToken = async (req, res, next) => {
   if (!refreshToken) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', 'true', {
-      ...cookieOptions,
-      httpOnly: false,
-    });
     return res.status(401).json({code: "NO_REFRESH_TOKEN", message: "Session expired. Please login again." });
   }
 
@@ -35,20 +31,12 @@ const verifyToken = async (req, res, next) => {
     await cleanupTokenFromDB(refreshToken); // safe attempt
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', 'true', {
-      ...cookieOptions,
-      httpOnly: false,
-    });
     return res.status(403).json({code: "INVALID_REFRESH_TOKEN", message: "Session expired. Please login again." });
   }
   const user = await User.findById(decodedRefresh.id);
   if (!user) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', 'true', {
-      ...cookieOptions,
-      httpOnly: false,
-    });
     return res.status(404).json({ message: "User not found" });
   }
 
@@ -62,10 +50,6 @@ const verifyToken = async (req, res, next) => {
     // token not in DB → treat as invalid session
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', 'true', {
-      ...cookieOptions,
-      httpOnly: false,
-    });
     return res.status(401).json({code: "NO_REFRESH_TOKEN", message: "Session expired. Please login again." });
   }
 

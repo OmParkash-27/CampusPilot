@@ -7,7 +7,7 @@ const upload = require('../middleware/uploadMiddleware');
 
 
 // Allow only admin or editor to create
-router.post('/', verifyToken, isTeacherORisEditor, upload.fields([ { name: 'photos', maxCount: 10 }, { name: 'profilePic', maxCount: 1 }]), async (req, res) => {
+router.post('/', verifyToken, isTeacherORisEditor, upload.fields([ { name: 'photos', maxCount: 10 }, { name: 'profilePic', maxCount: 1 }, { name: 'documents', maxCount: 10 }]), async (req, res) => {
   try {
     if (req.body.userId && req.body.userId !== "null" && req.body.userId !== "undefined") {
       // existing student (registered by self)
@@ -27,10 +27,10 @@ router.get('/new-registered', verifyToken, getNewRegisteredStudents)
 
 router.get('/:id', verifyToken, getStudent);
 
-router.put('/:id', verifyToken, isEditor, upload.fields([ { name: 'photos', maxCount: 10 }, { name: 'profilePic', maxCount: 1 }]), updateStudent);
+router.put('/:id', verifyToken, isEditor, upload.fields([ { name: 'photos', maxCount: 10 }, { name: 'profilePic', maxCount: 1 }, { name: 'documents', maxCount: 10 }]), updateStudent);
 
 //upload documents by students
-router.put('/', verifyToken, upload.fields([ { name: 'photos', maxCount: 10 }]), uploadDocuments);
+router.put('/', verifyToken, upload.fields([ { name: 'photos', maxCount: 10 }, { name: 'documents', maxCount: 10 }]), uploadDocuments);
 
 // Only admin can delete
 router.delete('/:id', verifyToken, isAdmin, deleteStudent);

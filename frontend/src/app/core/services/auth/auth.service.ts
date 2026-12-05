@@ -13,18 +13,30 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  hasSession(): boolean {
-    return document.cookie
-      .split('; ')
-      .some(cookie => cookie.startsWith('hasSession=true'));
-  }
-
   login(email: string, password: string): Observable<any> {
     return this.http.post(`${this.API_URL + '/' + Request_For.AUTH + '/' + API.LOGIN}`, { email, password }, { withCredentials: true });
   }
 
   register(formData: FormData ): Observable<any> {
     return this.http.post(`${this.API_URL + '/' + Request_For.AUTH + '/' + API.REGISTER}`, formData, { withCredentials: true });
+  }
+
+  // Check whether the current browser has a valid session
+  async checkSession(): Promise<boolean> {
+    try {
+      const response = await firstValueFrom(
+        this.http.get<{ authenticated: boolean }>(
+          `${this.API_URL}/${Request_For.AUTH}/${API.SESSION}`,
+          { withCredentials: true }
+        )
+      );
+
+      return response.authenticated;
+
+    } catch (error) {
+      this.current_user.set(null);
+      return false;
+    }
   }
 
   getProfile(): Observable<User> {

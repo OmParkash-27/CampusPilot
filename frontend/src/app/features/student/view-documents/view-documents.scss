@@ -556,6 +556,23 @@
   }
 }
 
+.vd-preview__pdf-wrap {
+  width: 100%;
+  height: 75vh;
+  max-height: 750px;
+  min-height: 450px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface-ground);
+}
+
+.vd-preview__pdf {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
 // ── PrimeNG p-dialog tweaks (globally scoped because dialogs mount on body) ───
 ::ng-deep .vd-preview-dialog {
   .p-dialog-header {

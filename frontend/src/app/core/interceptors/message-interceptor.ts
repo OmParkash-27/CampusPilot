@@ -27,11 +27,13 @@ export const MessageInterceptor: HttpInterceptorFn = (req, next) => {
       const errorCode = err.error?.code || null;
        const isProfileRequest =
         req.url.includes('/api/auth/profile');
+      const isSessionRequest = req.url.includes('/api/auth/session');
 
       // No existing session is normal during initial app load.
-      if (isProfileRequest && err.status === 401) {
-        authService.current_user.set(null);
-        return throwError(() => err);
+      if ((isSessionRequest || isProfileRequest) &&
+        (err.status === 401 || err.status === 403)) {
+          authService.current_user.set(null);
+          return throwError(() => err);
       }
       
       messageService.add({

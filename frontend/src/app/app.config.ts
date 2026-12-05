@@ -37,11 +37,11 @@ export const appConfig: ApplicationConfig = {
           }),
     {
       provide: APP_INITIALIZER,
-      useFactory: (authService: AuthService) => () => {
-        if (authService.hasSession()) {
-          return authService.loadCurrentUser();
+      useFactory: (authService: AuthService) => async (): Promise<void> => {
+        const isAuthenticated = await authService.checkSession();
+        if (isAuthenticated) {
+          await authService.loadCurrentUser();
         }
-        return Promise.resolve();
       },
       deps: [AuthService],
       multi: true,
