@@ -139,12 +139,6 @@ exports.loginUser = async (req, res) => {
       maxAge: 30 * 60 * 1000
     });
 
-    // Only a session-presence indicator, NOT an authentication token
-    res.cookie('hasSession', 'true', {
-      ...cookieOptions,
-      httpOnly: false,
-    });
-
     return res.status(200).json({ message: 'Login successful' });
   } catch (err) {
     return res.status(500).json({ message: 'Login failed', error: err.message });
@@ -160,10 +154,6 @@ exports.logoutUser = async (req, res) => {
     if (!refreshToken) {
       res.clearCookie('accessToken');
       res.clearCookie('refreshToken');
-      res.clearCookie('hasSession', {
-        secure: true,
-        sameSite: 'none',
-      });
       return res.json({ message: "Logged out (no active session found)" });
     }
 
@@ -190,20 +180,11 @@ exports.logoutUser = async (req, res) => {
       ...cookieOptions,
     });
 
-    res.clearCookie('hasSession', {
-      secure: true,
-      sameSite: 'none',
-    });
-
     res.json({ message: "Logged out from current device" });
 
   } catch (err) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', {
-      secure: true,
-      sameSite: 'none'
-    });
 
     res.status(500).json({ message: "Logout failed" });
   }
@@ -236,22 +217,20 @@ exports.logoutAllDevices = async (req, res) => {
       ...cookieOptions,
     });
 
-    res.clearCookie('hasSession', {
-      secure: true,
-      sameSite: 'none',
-    });
-
     res.json({ message: "Logged out from ALL devices" });
 
   } catch (err) {
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', {
-      secure: true,
-      sameSite: 'none'
-    });
     res.status(500).json({ message: "Logout all failed" });
   }
+};
+
+// Check whether the current browser has a valid session
+exports.getSessionStatus = (req, res) => {
+  return res.status(200).json({
+    authenticated: true
+  });
 };
 
 // Get User profile excluding password
@@ -311,10 +290,6 @@ exports.changePassword = async (req, res) => {
     // 7. Invalidate old tokens → force re-login
     res.clearCookie('accessToken');
     res.clearCookie('refreshToken');
-    res.clearCookie('hasSession', {
-      secure: true,
-      sameSite: 'none'
-    });
 
     res.status(200).json({ message: 'Password updated successfully. Please login again.' });
 
@@ -409,10 +384,6 @@ exports.logoutSpecificDevice = async (req, res) => {
     if (isCurrentDevice) {
       res.clearCookie('accessToken', cookieOptions);
       res.clearCookie('refreshToken', cookieOptions);
-      res.clearCookie('hasSession', {
-        secure: true,
-        sameSite: 'none'
-      });
     }
 
     return res.status(200).json({

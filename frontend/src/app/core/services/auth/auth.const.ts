@@ -1,5 +1,3 @@
-import { Interface } from "readline";
-
 export enum Request_For {
   AUTH= 'auth',
   ADMIN = 'admin'
@@ -14,6 +12,7 @@ export enum API {
   PROFILE = 'profile',
   DEVICES = 'devices',
   DASHBOARD = 'dashboard',
-  CHANGE_PASSWORD = 'change-password'
+  CHANGE_PASSWORD = 'change-password',
+  SESSION = 'session',
 }
 

@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const upload = require('../middleware/uploadMiddleware');
 const { registerUser, loginUser, logoutUser, getProfile, changePassword, getLoggedInDevices,
-    logoutAllDevices, logoutSpecificDevice } = require('../controllers/authController');
+    logoutAllDevices, logoutSpecificDevice, getSessionStatus } = require('../controllers/authController');
 const verifyToken  = require('../middleware/authMiddleware');
 
 // @route   POST /api/auth/register
@@ -15,6 +15,9 @@ router.put('/change-password', verifyToken, upload.none(), changePassword);
 
 // logout user
 router.post('/logout', logoutUser); // GET requests can be triggered by malicious links or image tags unintentionally. so used post req
+
+// Check current session
+router.get('/session', verifyToken, getSessionStatus);
 
 //get Profile
 router.get('/profile', verifyToken, getProfile);
