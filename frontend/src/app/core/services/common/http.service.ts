@@ -1,4 +1,4 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import { Observable } from "rxjs";
 import { environment } from "../../../../environments/environment";
@@ -21,8 +21,8 @@ export class HttpService {
     return this.http.post(`${this.API_URL + '/' + model }`, formData, { withCredentials: true });
   }
 
-  getAll(model: string): Observable<any> {
-    return this.http.get<any>(`${this.API_URL + '/' + model }`, { withCredentials: true });
+  getAll<T = any>(model: string, params?: HttpParams): Observable<T> {
+    return this.http.get<T>(`${this.API_URL + '/' + model }`, { withCredentials: true, params });
   } 
 
   getById(model: string, id: string): Observable<any> {

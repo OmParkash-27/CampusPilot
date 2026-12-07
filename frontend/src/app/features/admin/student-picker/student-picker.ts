@@ -23,6 +23,13 @@ import { TooltipModule } from 'primeng/tooltip';
 import { StudentService } from '../../common/students/student.service';
 import { Student } from '../../../core/models/Student';
 
+import { Subject, EMPTY } from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, finalize,
+  switchMap} from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { StudentTableQuery } from '../../../core/models/TableQuery';
+import { PaginationMeta } from '../../../core/models/Pagination';
+
 @Component({
   selector: 'app-student-picker',
   standalone: true,
@@ -71,7 +78,7 @@ export class StudentPicker implements OnInit {
   });
 
   ngOnInit(): void {
-    this.studentService.getAllStudents().subscribe({
+    this.studentService.getStudents().subscribe({
       next: (students: Student[]) => {
         this.allStudents.set(students);
         this.loading.set(false);

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule, ReorderableColumn } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -23,6 +23,14 @@ import { BaseService } from '../../../../core/services/shared/base.service';
 import { MainLayoutService } from '../../../../main-layout/main-layout.service';
 import { DrawerModule } from 'primeng/drawer';
 
+import { TableLazyLoadEvent } from 'primeng/table';
+import { Subject, EMPTY } from 'rxjs';
+import {catchError, debounceTime, distinctUntilChanged, finalize,
+  switchMap} from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { StudentTableQuery } from '../../../../core/models/TableQuery';
+import { PaginationMeta } from '../../../../core/models/Pagination';
+
 @Component({
   selector: 'app-student-list',
   imports: [CommonModule, TableModule, ButtonModule, IconFieldModule, 
@@ -44,6 +52,27 @@ export class StudentList extends BaseService<Student> {
 
   showCoursesDialog = false;
   selectedCourses: any[] = [];
+
+  query: StudentTableQuery = {
+    page: 1,
+    limit: 10,
+    sortBy: 'createdAt',
+    sortOrder: 'desc'
+  };
+
+  pagination = signal<PaginationMeta>({
+    page: 1,
+    limit: 10,
+    totalRecords: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false
+  });
+
+  searchText = '';
+  private querySubject = new Subject<StudentTableQuery>();
+  private searchSubject = new Subject<string>();
+  private destroyRef = inject(DestroyRef);
   
   allColumns = [
     { field: 'profilePic', header: 'Profile', sortable: false },
@@ -61,18 +90,42 @@ export class StudentList extends BaseService<Student> {
     { field: 'courses', header: 'Courses', sortable: false },
   ];
 
+  courseOptions = [
+    { label: 'All Courses', value: '' },
+    { label: 'MCA', value: 'MCA' },
+    { label: 'MBA', value: 'MBA' },
+    { label: 'BCA', value: 'BCA' },
+    { label: 'BBA', value: 'BBA' }
+  ];
+
+  courseStatusOptions = [
+    { label: 'All Statuses', value: '' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+    { label: 'Graduated', value: 'graduated' }
+  ];
+
+  genderOptions = [
+    { label: 'All Genders', value: '' },
+    { label: 'Male', value: 'Male' },
+    { label: 'Female', value: 'Female' },
+    { label: 'Other', value: 'Other' }
+  ];
+
   override selectedColumns = signal([...this.allColumns]);
   // Override filter to specify fields
-  override globalFilter = [
-      'user.name', 'user.email', 'user.role', 'phone', 'courses',
-      'guardianName', 'guardianContact', 'gender', 'createdBy', 'updatedBy', 
-  ]
+  // override globalFilter = [
+  //     'user.name', 'user.email', 'user.role', 'phone', 'courses',
+  //     'guardianName', 'guardianContact', 'gender', 'createdBy', 'updatedBy', 
+  // ]
 
   constructor(authService: AuthService, private mainLayoutService: MainLayoutService, public router: Router, private studentService: StudentService, private confirmService: ConfirmationService) {
     super(authService);
   }
   
   ngOnInit(): void {
+    this.setupQueryPipeline();
+    this.setupSearchPipeline();
     this.fetchItems();
   }
 
@@ -92,23 +145,90 @@ export class StudentList extends BaseService<Student> {
     return this.mainLayoutService.isMobile;
   }
 
+  // Loads table data and cancels outdated requests.
+  private setupQueryPipeline(): void {
+    this.querySubject.pipe(
+      debounceTime(100),
+      switchMap(query => {
+        this.loading.set(true);
+
+        return this.studentService.getAllStudents(query).pipe(
+          finalize(() => this.loading.set(false)),
+          catchError(error => {
+            console.error('Failed to fetch students', error);
+            return EMPTY;
+          })
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(response => {
+      this.students.set(response.data);
+      this.items.set(response.data);
+      this.pagination.set(response.pagination);
+    });
+  }
+
+  // Debounces search input before requesting the API.
+  private setupSearchPipeline(): void {
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(search => {
+      this.query = { ...this.query, search, page: 1 };
+      this.fetchItems();
+    });
+  }
+
   toggleFilterMenu() {
     this.filterMenuVisible.update(v => !v);
   }
 
   fetchItems(): void {
-    this.loading.set(true);
-    this.studentService.getAllStudents().subscribe({
-      next: (data: Student[]) => {
-        this.items.set(data);
-        this.customGlobalFilterItems.set(data);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to fetch students', err);
-        this.loading.set(false);
-      }
-    });
+    this.querySubject.next({ ...this.query });
+  }
+
+  // Reads the search value from the input.
+  onSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.searchSubject.next(value.trim());
+  }
+
+  // Resets pagination whenever filters change.
+  onFilterChange(): void {
+    this.query = { ...this.query, page: 1 };
+    this.fetchItems();
+  }
+
+  // Clears search and all active filters.
+  clearFilters(): void {
+    this.searchText = '';
+    this.query = {
+      page: 1,
+      limit: this.query.limit,
+      sortBy: this.query.sortBy,
+      sortOrder: this.query.sortOrder
+    };
+    this.searchSubject.next('');
+    this.fetchItems();
+  } 
+
+  // Updates pagination and sorting from PrimeNG table events.
+  onLazyLoad(event: TableLazyLoadEvent): void {
+    const limit = event.rows || this.query.limit;
+    const first = event.first || 0;
+    const page = Math.floor(first / limit) + 1;
+    const sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
+
+    this.query = {
+      ...this.query,
+      page,
+      limit,
+      sortBy: sortField || this.query.sortBy,
+      sortOrder: event.sortOrder === 1 ? 'asc' : 'desc'
+    };
+
+    this.fetchItems();
   }
 
   viewAddress(address: any) {
