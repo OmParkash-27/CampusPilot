@@ -23,7 +23,7 @@ router.post('/', verifyToken, isTeacherORisEditor, upload.fields([ { name: 'phot
 
 // Allow all logged-in users to read
 router.get('/', verifyToken, getAllStudents);
-router.get('/new-registered', verifyToken, getNewRegisteredStudents)
+router.get('/new-registered', verifyToken, isTeacherORisEditor, getNewRegisteredStudents)
 
 router.get('/:id', verifyToken, getStudent);
 

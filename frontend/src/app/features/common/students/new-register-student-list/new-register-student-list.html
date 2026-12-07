@@ -1,8 +1,9 @@
 <div class="list-card">
-  <h2>New Registered Students</h2>
+  <!-- <h2>New Registered Students</h2> -->
 
-  <p-table #dt3 [value]="items()" [paginator]="true" [rows]="10" [loading]="loading()" 
-    [globalFilterFields]="globalFilter" [reorderableColumns]="true" (onColReorder)="onColReorder($event)">
+  <p-table #dt3 [value]="items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="query.limit" [loading]="loading()" (onLazyLoad)="onLazyLoad($event)"
+    [first]="(query.page - 1) * query.limit" [totalRecords]="pagination().totalRecords" [globalFilterFields]="globalFilter" [reorderableColumns]="true"
+    [sortField]="query.sortBy" [sortOrder]="query.sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
     
     <ng-template #caption>
       <div *ngIf="!isMobile()" class="flex gap-2">
@@ -10,7 +11,8 @@
               <p-inputicon>
                   <i class="pi pi-search"></i>
               </p-inputicon>
-              <input pInputText id="searchBox" (input)="dt3.filterGlobal($event.target.value, 'contains')" placeholder="Search" autocomplete="off" />
+              <input pInputText id="searchBox" [(ngModel)]="searchText" (input)="onSearchInput($event)" 
+              placeholder="Search" autocomplete="off" />
           </p-iconfield>
           
           <!-- Column Toggle  -->
@@ -66,7 +68,7 @@
               @case ('actions') {
                 <div class="action-icons flex">
                   <i class="pi pi-plus add-icon" 
-                    title="Edit Student" 
+                    title="Add Student Details" 
                     (click)="navigate(student._id)">
                   </i>
                 </div>

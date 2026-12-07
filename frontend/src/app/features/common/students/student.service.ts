@@ -6,6 +6,8 @@ import { HttpService } from '../../../core/services/common/http.service';
 import { StudentTableQuery } from '../../../core/models/TableQuery';
 import { PaginatedResponse } from '../../../core/models/Pagination';
 import { TableQueryService } from '../../../core/services/shared/table-query.service';
+import { User } from '../../../core/models/User';
+import { TableQuery } from '../../../core/models/TableQuery';
 
 @Injectable({
   providedIn: 'root'
@@ -28,8 +30,12 @@ export class StudentService {
   }
 
   //Get New Registered students
-  getNewRegisteredStudent() {
-    return this.http.getAll(this.model + '/' + 'new-registered');
+  getNewRegisteredStudents(query: TableQuery): Observable<PaginatedResponse<User>> {
+    const params = this.tableQuery.toHttpParams(query);
+    return this.http.getAll<PaginatedResponse<User>>(
+      `${this.model}/new-registered`,
+      params
+    );
   }
 
   // Get single student by ID
