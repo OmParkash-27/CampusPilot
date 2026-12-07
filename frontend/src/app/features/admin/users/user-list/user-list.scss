@@ -1,6 +1,6 @@
 ::ng-deep .p-datatable-table-container {
       overflow: auto;
-      min-height: calc(100vh - 323px);
+      max-height: calc(100vh - 340px);    
 
       .p-datatable-tbody tr td {
         .p-select {
@@ -18,18 +18,22 @@
 
 
 .list-card {
-  max-height: calc(100% - 6px);
-  overflow: auto;
+  max-height: calc(100% - 42px);
+  // overflow: auto;
   margin: 3px;
   padding: 1rem;
   background: #fff;
   border-radius: 1rem;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 
-    h2 {
-      text-align: center;
-      margin-bottom: 1.5rem;
-      color: var(--card-heading-color);
+    // h2 {
+    //   text-align: center;
+    //   margin-bottom: 1.5rem;
+    //   color: var(--card-heading-color);
+    // }
+
+    .filter-section {
+      max-width: 618px;
     }
 
     .action-icons {

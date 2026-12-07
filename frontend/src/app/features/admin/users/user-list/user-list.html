@@ -1,17 +1,46 @@
 <div class="list-card">
-  <h2>All Users</h2>
+  <!-- <h2>All Users</h2> -->
   <p-confirmpopup key="deletePopup"> </p-confirmpopup>
-  <p-table #dt1 [value]="items()" [paginator]="true" [rows]="10" [loading]="loading()"
+  <p-table #dt1 [value]="items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="query.limit" [first]="(query.page - 1) * query.limit" [totalRecords]="pagination().totalRecords" [loading]="loading()" [sortField]="query.sortBy" [sortOrder]="query.sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onLazyLoad)="onLazyLoad($event)"
    [globalFilterFields]="globalFilter" [reorderableColumns]="true" (onColReorder)="onColReorder($event)">
     
    <ng-template #caption>
-      <div *ngIf="!isMobile()" class="flex gap-2">
-          <p-iconfield iconPosition="left" class="ml-auto">
+      <div *ngIf="!isMobile()" class="filter-section flex flex-wrap gap-2">
+          <p-iconfield iconPosition="left" class="">
               <p-inputicon>
                   <i class="pi pi-search"></i>
               </p-inputicon>
-              <input pInputText id="searchBox" (input)="dt1.filterGlobal($event.target.value, 'contains')" placeholder="Search" autocomplete="off" />
+              <input pInputText id="searchBox" [(ngModel)]="searchText" (input)="onSearchInput($event)" placeholder="Search" autocomplete="off" />
           </p-iconfield>
+
+          <p-select
+            [options]="roleFilterOptions"
+            [(ngModel)]="roleFilter"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="All Roles"
+            (onChange)="applyFilters()"
+            [showClear]="false"
+          />
+
+          <p-select
+            [options]="statusFilterOptions"
+            [(ngModel)]="statusFilter"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="All Status"
+            (onChange)="applyFilters()"
+            [showClear]="false"
+          />
+
+          <button
+            pButton
+            [rounded]="true" severity="info" [outlined]="true"
+            type="button"
+            label="Clear"
+            icon="pi pi-filter-slash"
+            (click)="clearFilters()"
+          ></button>
           
           <!-- Column Toggle  -->
           <div class="">
@@ -119,18 +148,47 @@
         <h3>Filters</h3>
     </ng-template>
 
-    <div class="p-3 flex flex-column gap-3">
+    <div class="p-3 flex flex-column flex-wrap gap-3">
         <p-iconfield iconPosition="left">
             <p-inputicon>
                 <i class="pi pi-search"></i>
             </p-inputicon>
             <input 
               pInputText 
-              id="mobileSearchBox" 
-              (input)="dt1.filterGlobal($event.target.value, 'contains')" 
+              id="mobileSearchBox" [(ngModel)]="searchText"
+              (input)="onSearchInput($event)"
               placeholder="Search Users"
               autocomplete="off" />
         </p-iconfield>
+
+        <p-select
+          [options]="roleFilterOptions"
+          [(ngModel)]="roleFilter"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="All Roles"
+          (onChange)="applyFilters()"
+          class="w-full"
+        />
+
+        <p-select
+          [options]="statusFilterOptions"
+          [(ngModel)]="statusFilter"
+          optionLabel="label"
+          optionValue="value"
+          placeholder="All Status"
+          (onChange)="applyFilters()"
+          class="w-full"
+        />
+
+        <button
+          pButton
+          [rounded]="true" severity="info" [outlined]="true"
+          type="button"
+          label="Clear"
+          icon="pi pi-filter-slash"
+          (click)="clearFilters()"
+        ></button>
 
         <p-multiSelect
           [options]="allColumns"

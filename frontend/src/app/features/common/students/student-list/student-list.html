@@ -6,7 +6,7 @@
      (onLazyLoad)="onLazyLoad($event)" [reorderableColumns]="true" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
     
     <ng-template #caption>
-      <div *ngIf="!isMobile()" class="flex gap-2">
+      <div *ngIf="!isMobile()" class="filter-section flex gap-2">
         <div class="flex justify-content-start flex-wrap gap-2">
           <p-iconfield iconPosition="left" class="">
               <p-inputicon>
@@ -45,9 +45,9 @@
             
             <button
               pButton
+              [rounded]="true" severity="info" [outlined]="true"
               label="Clear"
               icon="pi pi-filter-slash"
-              severity="secondary"
               (click)="clearFilters()"
             ></button>
 

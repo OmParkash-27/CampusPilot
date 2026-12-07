@@ -3,7 +3,7 @@ const User = require('../models/User');
 const Student = require("../models/Student");
 const bcrypt = require('bcryptjs');
 const { uploadProfilePic, deleteFromCloudinary } = require('../utils/cloudinaryHelper');
-
+const { getUsers } = require('../services/userService');
 //get a user
 exports.getUser = async (req, res) => {
   
@@ -19,8 +19,8 @@ exports.getUser = async (req, res) => {
 //get all users
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.find().select('-password -refreshTokens -permanentlyBlocked -loginAttempts -lockUntil'); // Exclude passwords
-    res.status(200).json(users);
+    const result = await getUsers(req.query);
+    res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: 'Server error' });
   }

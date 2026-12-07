@@ -2,15 +2,18 @@ import { inject, Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpService } from '../../../core/services/common/http.service';
 import { User } from '../../../core/models/User';
-import { AuthService } from '../../../core/services/auth/auth.service';
-
+import { TableQuery } from '../../../core/models/TableQuery';
+import { PaginatedResponse } from '../../../core/models/Pagination';
+import { TableQueryService } from '../../../core/services/shared/table-query.service';
 @Injectable({ providedIn: 'root' })
 export class UserService {
   private model = 'users';
+  private tableQuery = inject(TableQueryService);
   constructor(private http: HttpService) {
   }
-  getAll(): Observable<User[]> {
-    return this.http.getAll(this.model);
+  getAll(query: TableQuery): Observable<PaginatedResponse<User>> {
+    const params = this.tableQuery.toHttpParams(query);
+    return this.http.getAll<PaginatedResponse<User>>(this.model, params);
   }
 
   getUserById(id: string): Observable<User> {
