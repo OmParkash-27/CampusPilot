@@ -1,7 +1,7 @@
 <div class="list-card">
   <!-- <h2>All Users</h2> -->
   <p-confirmpopup key="deletePopup"> </p-confirmpopup>
-  <p-table #dt1 [value]="items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="query.limit" [first]="(query.page - 1) * query.limit" [totalRecords]="pagination().totalRecords" [loading]="loading()" [sortField]="query.sortBy" [sortOrder]="query.sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onLazyLoad)="onLazyLoad($event)"
+  <p-table #dt1 [value]="table.items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="table.query().limit" [first]="(table.query().page - 1) * table.query().limit" [totalRecords]="table.pagination().totalRecords" [loading]="table.loading()" [sortField]="table.query().sortBy" [sortOrder]="table.query().sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onLazyLoad)="table.onLazyLoad($event)"
    [globalFilterFields]="globalFilter" [reorderableColumns]="true" (onColReorder)="onColReorder($event)">
     
    <ng-template #caption>

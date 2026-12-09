@@ -1,4 +1,3 @@
-// src/app/services/student.service.ts
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Student } from '../../../core/models/Student';

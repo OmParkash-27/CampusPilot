@@ -272,7 +272,7 @@
     <aside class="tl-col-side">
 
       <!-- Live stats card -->
-      <div class="tl-card tl-card--stats">
+      <!-- <div class="tl-card tl-card--stats">
         <div class="tl-card__head">
           <div class="tl-card__head-left">
             <div class="tl-card__icon-wrap tl-card__icon-wrap--blue">
@@ -328,11 +328,21 @@
           </div>
 
         </div>
-      </div><!-- /tl-card--stats -->
+      </div> -->
+      <!-- /tl-card--stats -->
 
 
       <!-- Settings card -->
       <div class="tl-card tl-card--settings">
+        <div class="tl-stat">
+          <div class="tl-stat__icon tl-stat__icon--blue">
+            <i class="pi pi-clock"></i>
+          </div>
+          <div class="tl-stat__body">
+            <span class="tl-stat__label">Time Left</span>
+            <span class="tl-stat__value">{{ formattedRemainingTime }}</span>
+          </div>
+        </div>
         <div class="tl-card__head">
           <div class="tl-card__head-left">
             <div class="tl-card__icon-wrap tl-card__icon-wrap--amber">

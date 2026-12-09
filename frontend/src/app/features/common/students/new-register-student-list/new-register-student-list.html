@@ -1,9 +1,9 @@
 <div class="list-card">
   <!-- <h2>New Registered Students</h2> -->
 
-  <p-table #dt3 [value]="items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="query.limit" [loading]="loading()" (onLazyLoad)="onLazyLoad($event)"
-    [first]="(query.page - 1) * query.limit" [totalRecords]="pagination().totalRecords" [globalFilterFields]="globalFilter" [reorderableColumns]="true"
-    [sortField]="query.sortBy" [sortOrder]="query.sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
+  <p-table #dt3 [value]="table.items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="table.query().limit" [loading]="table.loading()" (onLazyLoad)="table.onLazyLoad($event)"
+    [first]="(table.query().page - 1) * table.query().limit" [totalRecords]="table.pagination().totalRecords" [globalFilterFields]="globalFilter" [reorderableColumns]="true"
+    [sortField]="table.query().sortBy" [sortOrder]="table.query().sortOrder === 'asc' ? 1 : -1" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
     
     <ng-template #caption>
       <div *ngIf="!isMobile()" class="flex gap-2">

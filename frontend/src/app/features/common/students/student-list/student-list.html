@@ -1,9 +1,9 @@
 <div class="list-card">
   <p-confirmpopup key="deleteStudent"></p-confirmpopup>
   <!-- <h2>All Students</h2> -->
-    <p-table #dt2 [value]="students()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="query.limit" [loading]="loading()"
-     [first]="(query.page - 1) * query.limit" [totalRecords]="pagination().totalRecords" [sortField]="query.sortBy" [sortOrder]="query.sortOrder === 'asc' ? 1 : -1"
-     (onLazyLoad)="onLazyLoad($event)" [reorderableColumns]="true" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
+    <p-table #dt2 [value]="table.items()" [lazy]="true" [lazyLoadOnInit]="false" [paginator]="true" [rows]="table.query().limit" [loading]="table.loading()"
+     [first]="(table.query().page - 1) * table.query().limit" [totalRecords]="table.pagination().totalRecords" [sortField]="table.query().sortBy" [sortOrder]="table.query().sortOrder === 'asc' ? 1 : -1"
+     (onLazyLoad)="table.onLazyLoad($event)" [reorderableColumns]="true" [rowsPerPageOptions]="[5, 10, 25, 50, 100]" (onColReorder)="onColReorder($event)">
     
     <ng-template #caption>
       <div *ngIf="!isMobile()" class="filter-section flex gap-2">
@@ -18,7 +18,7 @@
           <!-- Column Toggle  -->
             <p-select
               [options]="courseOptions"
-              [(ngModel)]="query.course"
+              [(ngModel)]="selectedCourse"
               optionLabel="label"
               optionValue="value"
               placeholder="Course"
@@ -27,7 +27,7 @@
 
             <p-select
               [options]="courseStatusOptions"
-              [(ngModel)]="query.courseStatus"
+              [(ngModel)]="selectedCourseStatus"
               optionLabel="label"
               optionValue="value"
               placeholder="Course Status"
@@ -36,7 +36,7 @@
 
             <p-select
               [options]="genderOptions"
-              [(ngModel)]="query.gender"
+              [(ngModel)]="selectedGender"
               optionLabel="label"
               optionValue="value"
               placeholder="Gender"
@@ -162,7 +162,7 @@
 
         <p-select
           [options]="courseOptions"
-          [(ngModel)]="query.course"
+          [(ngModel)]="selectedCourse"
           optionLabel="label"
           optionValue="value"
           placeholder="Course"
@@ -171,7 +171,7 @@
 
         <p-select
           [options]="courseStatusOptions"
-          [(ngModel)]="query.courseStatus"
+          [(ngModel)]="selectedCourseStatus"
           optionLabel="label"
           optionValue="value"
           placeholder="Course Status"
@@ -180,7 +180,7 @@
 
         <p-select
           [options]="genderOptions"
-          [(ngModel)]="query.gender"
+          [(ngModel)]="selectedGender"
           optionLabel="label"
           optionValue="value"
           placeholder="Gender"

@@ -20,13 +20,9 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { MainLayoutService } from '../../../../main-layout/main-layout.service';
 import { DrawerModule } from 'primeng/drawer';
 import { AuthService } from '../../../../core/services/auth/auth.service';
-import { DestroyRef } from '@angular/core';
-import { Subject, EMPTY } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap} from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ServerTableService, ServerTableController } from '../../../../core/services/shared/server-table.service';
 import { TableQuery } from '../../../../core/models/TableQuery';
-import { PaginationMeta } from '../../../../core/models/Pagination';
-
+import { DestroyRef } from '@angular/core';
 @Component({
   selector: 'app-user-list',
   standalone: true,
@@ -55,22 +51,6 @@ export class UserList extends BaseService<User> implements OnInit  {
   // Filtering logic
   override globalFilter = ['name', 'email', 'role', 'status'];
 
-  query: TableQuery = {
-    page: 1,
-    limit: 10,
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
-  };
-
-  pagination = signal<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    totalRecords: 0,
-    totalPages: 0,
-    hasNextPage: false,
-    hasPreviousPage: false
-  });
-
   searchText = '';
   roleFilter = '';
   statusFilter = '';
@@ -88,18 +68,27 @@ export class UserList extends BaseService<User> implements OnInit  {
     { label: 'Inactive', value: 'inactive' }
   ];
 
-  private querySubject = new Subject<TableQuery>();
-  private searchSubject = new Subject<string>();
   private destroyRef = inject(DestroyRef);
+  private serverTableService = inject(ServerTableService);
+  table!: ServerTableController<User, TableQuery>;
   
   constructor(authService: AuthService, private mainLayoutService: MainLayoutService, public router: Router, private userService: UserService, private confirmService: ConfirmationService) {
     super(authService);
+    this.table = this.serverTableService.create<User, TableQuery>({
+      initialQuery: {
+        page: 1,
+        limit: 10,
+        sortBy: 'createdAt',
+        sortOrder: 'desc'
+      },
+      loadFn: query => this.userService.getAll(query),
+      destroyRef: this.destroyRef,
+      errorMessage: 'Failed to fetch users'
+    });
   }
   
   ngOnInit(): void {
-    this.setupQueryPipeline();
-    this.setupSearchPipeline();
-    this.fetchItems();
+    this.table.load();
   }
 
   get visibleColumns() {
@@ -116,84 +105,16 @@ export class UserList extends BaseService<User> implements OnInit  {
   }
 
   applyFilters(): void {
-    this.query = {
-      ...this.query,
-      page: 1,
+    this.table.updateQuery({
       role: this.roleFilter,
       status: this.statusFilter
-    };
-
-    this.fetchItems();
-  }
-
-  // Fetches users and cancels stale requests when query changes.
-  private setupQueryPipeline(): void {
-    this.querySubject.pipe(
-      debounceTime(100),
-      switchMap(query => {
-        this.loading.set(true);
-
-        return this.userService.getAll(query).pipe(
-          finalize(() => this.loading.set(false)),
-          catchError(error => {
-            console.error('Failed to fetch users', error);
-            return EMPTY;
-          })
-        );
-      }),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(response => {
-      this.items.set(response.data);
-      this.pagination.set(response.pagination);
     });
-  }
-
-  // Debounces search input and resets the current page.
-  private setupSearchPipeline(): void {
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(search => {
-      this.query = {
-        ...this.query,
-        search,
-        page: 1
-      };
-
-      this.fetchItems();
-    });
-  }
-
-  fetchItems(): void {
-    this.querySubject.next({ ...this.query });
   }
 
   // Sends search text after debounce.
   onSearchInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.searchSubject.next(value.trim());
-  }
-
-  // Updates server query from table pagination and sorting.
-  onLazyLoad(event: TableLazyLoadEvent): void {
-    const limit = event.rows || this.query.limit;
-    const first = event.first || 0;
-    const page = Math.floor(first / limit) + 1;
-
-    const sortField = Array.isArray(event.sortField)
-      ? event.sortField[0]
-      : event.sortField;
-
-    this.query = {
-      ...this.query,
-      page,
-      limit,
-      sortBy: sortField || this.query.sortBy,
-      sortOrder: event.sortOrder === 1 ? 'asc' : 'desc'
-    };
-
-    this.fetchItems();
+    this.table.search(value);
   }
 
   navigate(id: string) {
@@ -218,17 +139,17 @@ export class UserList extends BaseService<User> implements OnInit  {
   }
 
   onRoleChange(user: User, event:any) {
-  if (!user) return;
-  const selectedRole = event.value;
-  const oldRole = this.prevRole || user.role; 
-  this.userService.updateRole(user._id, selectedRole).subscribe({
-    next: () => {
-      user.role = selectedRole;
-    },
-    error: () => {      
-       user.role = oldRole;
-    }
-  });
+    if (!user) return;
+    const selectedRole = event.value;
+    const oldRole = this.prevRole || user.role; 
+    this.userService.updateRole(user._id, selectedRole).subscribe({
+      next: () => {
+        user.role = selectedRole;
+      },
+      error: () => {      
+        user.role = oldRole;
+      }
+    });
   }
 
   deleteUser(userId: string, event: any) {
@@ -246,25 +167,19 @@ export class UserList extends BaseService<User> implements OnInit  {
                 label: 'Save'
             },
             accept: () => {
-              this.userService.delete(userId).subscribe(() => this.fetchItems());
+              this.userService.delete(userId).subscribe(() => this.table.load());
             }
     })
   }
 
   clearFilters(): void {
+    // Reset local filter values
     this.searchText = '';
     this.roleFilter = '';
     this.statusFilter = '';
 
-    this.query = {
-      ...this.query,
-      page: 1,
-      search: '',
-      role: '',
-      status: ''
-    };
-
-    // Cancel pending search and send an empty search value.
-    this.searchSubject.next('');
+    // Reset table query and reload data
+    this.table.resetQuery();
   }
+
 }

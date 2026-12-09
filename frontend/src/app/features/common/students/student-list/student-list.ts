@@ -23,13 +23,8 @@ import { BaseService } from '../../../../core/services/shared/base.service';
 import { MainLayoutService } from '../../../../main-layout/main-layout.service';
 import { DrawerModule } from 'primeng/drawer';
 
-import { TableLazyLoadEvent } from 'primeng/table';
-import { Subject, EMPTY } from 'rxjs';
-import {catchError, debounceTime, distinctUntilChanged, finalize,
-  switchMap} from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { StudentTableQuery } from '../../../../core/models/TableQuery';
-import { PaginationMeta } from '../../../../core/models/Pagination';
+import { ServerTableController, ServerTableService } from '../../../../core/services/shared/server-table.service';
 
 @Component({
   selector: 'app-student-list',
@@ -53,25 +48,7 @@ export class StudentList extends BaseService<Student> {
   showCoursesDialog = false;
   selectedCourses: any[] = [];
 
-  query: StudentTableQuery = {
-    page: 1,
-    limit: 10,
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
-  };
-
-  pagination = signal<PaginationMeta>({
-    page: 1,
-    limit: 10,
-    totalRecords: 0,
-    totalPages: 0,
-    hasNextPage: false,
-    hasPreviousPage: false
-  });
-
   searchText = '';
-  private querySubject = new Subject<StudentTableQuery>();
-  private searchSubject = new Subject<string>();
   private destroyRef = inject(DestroyRef);
   
   allColumns = [
@@ -113,20 +90,32 @@ export class StudentList extends BaseService<Student> {
   ];
 
   override selectedColumns = signal([...this.allColumns]);
-  // Override filter to specify fields
-  // override globalFilter = [
-  //     'user.name', 'user.email', 'user.role', 'phone', 'courses',
-  //     'guardianName', 'guardianContact', 'gender', 'createdBy', 'updatedBy', 
-  // ]
+  
+
+  
+  table!: ServerTableController<Student, StudentTableQuery>;
+  selectedCourse = '';
+  selectedCourseStatus = '';
+  selectedGender = '';
+  private serverTableService = inject(ServerTableService);
 
   constructor(authService: AuthService, private mainLayoutService: MainLayoutService, public router: Router, private studentService: StudentService, private confirmService: ConfirmationService) {
     super(authService);
+    this.table = this.serverTableService.create<Student, StudentTableQuery>({
+      initialQuery: {
+        page: 1,
+        limit: 10,
+        sortBy: 'createdAt',
+        sortOrder: 'desc'
+      },
+      loadFn: query => this.studentService.getAllStudents(query),
+      destroyRef: inject(DestroyRef),
+      errorMessage: 'Failed to fetch students'
+    });
   }
   
   ngOnInit(): void {
-    this.setupQueryPipeline();
-    this.setupSearchPipeline();
-    this.fetchItems();
+    this.table.load();
   }
 
   get visibleColumns() {
@@ -145,90 +134,38 @@ export class StudentList extends BaseService<Student> {
     return this.mainLayoutService.isMobile;
   }
 
-  // Loads table data and cancels outdated requests.
-  private setupQueryPipeline(): void {
-    this.querySubject.pipe(
-      debounceTime(100),
-      switchMap(query => {
-        this.loading.set(true);
-
-        return this.studentService.getAllStudents(query).pipe(
-          finalize(() => this.loading.set(false)),
-          catchError(error => {
-            console.error('Failed to fetch students', error);
-            return EMPTY;
-          })
-        );
-      }),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(response => {
-      this.students.set(response.data);
-      this.items.set(response.data);
-      this.pagination.set(response.pagination);
-    });
-  }
-
-  // Debounces search input before requesting the API.
-  private setupSearchPipeline(): void {
-    this.searchSubject.pipe(
-      debounceTime(300),
-      distinctUntilChanged(),
-      takeUntilDestroyed(this.destroyRef)
-    ).subscribe(search => {
-      this.query = { ...this.query, search, page: 1 };
-      this.fetchItems();
-    });
-  }
-
   toggleFilterMenu() {
     this.filterMenuVisible.update(v => !v);
-  }
-
-  fetchItems(): void {
-    this.querySubject.next({ ...this.query });
   }
 
   // Reads the search value from the input.
   onSearchInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
-    this.searchSubject.next(value.trim());
+    this.table.search(value)
   }
 
   // Resets pagination whenever filters change.
   onFilterChange(): void {
-    this.query = { ...this.query, page: 1 };
-    this.fetchItems();
+    this.table.updateQuery({
+      course: this.selectedCourse || undefined,
+      courseStatus: this.selectedCourseStatus || undefined,
+      gender: this.selectedGender || undefined
+    });
   }
 
-  // Clears search and all active filters.
+  // Clears search and all student filters.
   clearFilters(): void {
     this.searchText = '';
-    this.query = {
-      page: 1,
-      limit: this.query.limit,
-      sortBy: this.query.sortBy,
-      sortOrder: this.query.sortOrder
-    };
-    this.searchSubject.next('');
-    this.fetchItems();
-  } 
+    this.selectedCourse = '';
+    this.selectedCourseStatus = '';
+    this.selectedGender = '';
 
-  // Updates pagination and sorting from PrimeNG table events.
-  onLazyLoad(event: TableLazyLoadEvent): void {
-    const limit = event.rows || this.query.limit;
-    const first = event.first || 0;
-    const page = Math.floor(first / limit) + 1;
-    const sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
-
-    this.query = {
-      ...this.query,
-      page,
-      limit,
-      sortBy: sortField || this.query.sortBy,
-      sortOrder: event.sortOrder === 1 ? 'asc' : 'desc'
-    };
-
-    this.fetchItems();
+    this.table.updateQuery({
+      search: undefined,
+      course: undefined,
+      courseStatus: undefined,
+      gender: undefined
+    });
   }
 
   viewAddress(address: any) {
@@ -267,7 +204,7 @@ export class StudentList extends BaseService<Student> {
                 accept: () => {
                   this.studentService.deleteStudent(id).subscribe({
                         next: () => {
-                          this.fetchItems();
+                          this.table.load();
                         },
                         error: (err) => {
                           console.error('Failed to delete student', err);
