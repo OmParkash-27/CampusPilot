@@ -43,13 +43,6 @@
       font-size: 0.85rem;
     }
   }
-
-  &__count {
-    font-size: 0.72rem;
-    color: var(--dash-text-muted, #94a3b8);
-    white-space: nowrap;
-    margin: 0;
-  }
 }
 
 // ── Scrollable list container ─────────────────────────────────────────────────
@@ -202,6 +195,23 @@
     border: 1px solid var(--dash-card-border, rgba(0,0,0,0.1)) !important;
     color: var(--sp-accent) !important;
     &:hover { background: var(--sp-accent-light) !important; }
+  }
+}
+
+.sp-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sp-filters p-select {
+  width: 100%;
+}
+
+@media (max-width: 575px) {
+  .sp-filters {
+    grid-template-columns: 1fr 1fr;
   }
 }
 

@@ -1,6 +1,6 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TableModule, ReorderableColumn } from 'primeng/table';
+import { TableModule, ReorderableColumn, TableLazyLoadEvent } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +20,9 @@ import { MultiSelectModule } from 'primeng/multiselect';
 import { MainLayoutService } from '../../../../main-layout/main-layout.service';
 import { DrawerModule } from 'primeng/drawer';
 import { AuthService } from '../../../../core/services/auth/auth.service';
-
+import { ServerTableService, ServerTableController } from '../../../../core/services/shared/server-table.service';
+import { TableQuery } from '../../../../core/models/TableQuery';
+import { DestroyRef } from '@angular/core';
 @Component({
   selector: 'app-user-list',
   standalone: true,
@@ -48,13 +50,45 @@ export class UserList extends BaseService<User> implements OnInit  {
   private prevRole: User['role'] | null = null;
   // Filtering logic
   override globalFilter = ['name', 'email', 'role', 'status'];
+
+  searchText = '';
+  roleFilter = '';
+  statusFilter = '';
+  roleFilterOptions = [
+    { label: 'All Roles', value: '' },
+    { label: 'Admin', value: 'admin' },
+    { label: 'Editor', value: 'editor' },
+    { label: 'Teacher', value: 'teacher' },
+    { label: 'Student', value: 'student' }
+  ];
+
+  statusFilterOptions = [
+    { label: 'All Status', value: '' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' }
+  ];
+
+  private destroyRef = inject(DestroyRef);
+  private serverTableService = inject(ServerTableService);
+  table!: ServerTableController<User, TableQuery>;
   
   constructor(authService: AuthService, private mainLayoutService: MainLayoutService, public router: Router, private userService: UserService, private confirmService: ConfirmationService) {
     super(authService);
+    this.table = this.serverTableService.create<User, TableQuery>({
+      initialQuery: {
+        page: 1,
+        limit: 10,
+        sortBy: 'createdAt',
+        sortOrder: 'desc'
+      },
+      loadFn: query => this.userService.getAll(query),
+      destroyRef: this.destroyRef,
+      errorMessage: 'Failed to fetch users'
+    });
   }
   
   ngOnInit(): void {
-    this.fetchItems();
+    this.table.load();
   }
 
   get visibleColumns() {
@@ -70,15 +104,17 @@ export class UserList extends BaseService<User> implements OnInit  {
     this.filterMenuVisible.update(v => !v);
   }
 
-  fetchItems(): void {
-    this.loading.set(true);
-    this.userService.getAll().subscribe({
-      next: (users) => {
-        this.items.set(users);
-        this.loading.set(false);
-      },
-      error: () => this.loading.set(false)
+  applyFilters(): void {
+    this.table.updateQuery({
+      role: this.roleFilter,
+      status: this.statusFilter
     });
+  }
+
+  // Sends search text after debounce.
+  onSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.table.search(value);
   }
 
   navigate(id: string) {
@@ -103,17 +139,17 @@ export class UserList extends BaseService<User> implements OnInit  {
   }
 
   onRoleChange(user: User, event:any) {
-  if (!user) return;
-  const selectedRole = event.value;
-  const oldRole = this.prevRole || user.role; 
-  this.userService.updateRole(user._id, selectedRole).subscribe({
-    next: () => {
-      user.role = selectedRole;
-    },
-    error: () => {      
-       user.role = oldRole;
-    }
-  });
+    if (!user) return;
+    const selectedRole = event.value;
+    const oldRole = this.prevRole || user.role; 
+    this.userService.updateRole(user._id, selectedRole).subscribe({
+      next: () => {
+        user.role = selectedRole;
+      },
+      error: () => {      
+        user.role = oldRole;
+      }
+    });
   }
 
   deleteUser(userId: string, event: any) {
@@ -131,8 +167,19 @@ export class UserList extends BaseService<User> implements OnInit  {
                 label: 'Save'
             },
             accept: () => {
-              this.userService.delete(userId).subscribe(() => this.fetchItems());
+              this.userService.delete(userId).subscribe(() => this.table.load());
             }
     })
   }
+
+  clearFilters(): void {
+    // Reset local filter values
+    this.searchText = '';
+    this.roleFilter = '';
+    this.statusFilter = '';
+
+    // Reset table query and reload data
+    this.table.resetQuery();
+  }
+
 }

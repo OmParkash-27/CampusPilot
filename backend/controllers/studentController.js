@@ -7,7 +7,8 @@ const {
   parseCourses,
   parseAddress
 } = require('../utils/studentHelper');
-
+const { getStudents } = require('../services/studentService');
+const {getNewRegisteredStudents: fetchNewRegisteredStudents} = require('../services/newRegisteredStudentService');
 const { uploadProfilePic, uploadPhotos,uploadDocuments, deleteFromCloudinary, deleteDocumentsFromCloudinary } = require('../utils/cloudinaryHelper');
 const logger = require("../utils/logger");
 
@@ -26,8 +27,8 @@ exports.getStudent = async (req, res) => {
 // Get all students with populated user data
 exports.getAllStudents = async (req, res) => {
   try {
-    const students = await Student.find().populate("user", "name email role profilePic status");
-    res.status(200).json(students);
+    const result = await getStudents(req.query);
+    res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ message: "Error fetching students", error: error.message });
   }
@@ -36,12 +37,8 @@ exports.getAllStudents = async (req, res) => {
 //Get new Registered students
 exports.getNewRegisteredStudents = async (req, res) => {
     try {
-       const linkedStudentUserIds  = await Student.find().distinct("user");
-      const students = await User.find({
-        role: "student",
-        _id: { $nin: linkedStudentUserIds }
-      }).select("-password");
-      res.status(200).json(students);
+      const result = await fetchNewRegisteredStudents(req.query);
+      res.status(200).json(result);
     } catch (error) {
       res.status(500).json({ message: "Error fetching new registered students", error: error.message });
     }

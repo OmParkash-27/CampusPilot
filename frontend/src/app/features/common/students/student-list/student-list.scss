@@ -1,10 +1,14 @@
+::ng-deep .p-datatable-header {
+  padding: 0 0 19px !important;
+}
+
 ::ng-deep .p-datatable-table-container {
       overflow: auto;
-      min-height: calc(100vh - 323px);
+      min-height: calc(100vh - 352px);
 }
 
 .list-card {
-  max-height: calc(100% - 6px);
+  max-height: calc(100% - 41px);
   overflow: auto;
   margin: 3px;
   padding: 1rem;
@@ -12,10 +16,14 @@
   border-radius: 1rem;
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
 
-  h2 {
-    text-align: center;
-    margin-bottom: 1.5rem;
-    color: var(--card-heading-color);
+  // h2 {
+  //   text-align: center;
+  //   margin-bottom: 1.5rem;
+  //   color: var(--card-heading-color);
+  // }
+
+  .filter-section {
+    max-width: 748px;
   }
 
   .action-icons {
@@ -41,6 +49,11 @@
       display: block;
       overflow-x: auto;
       white-space: nowrap;
+    }
+  }
+  @media (max-width: 880px) {
+    #searchBox {
+      max-width: 120px;
     }
   }
 }

@@ -12,7 +12,7 @@
   appendTo="body">
 
   <!-- ── Search bar ──────────────────────────────────────────── -->
-  @if (!loading() && !error()) {
+  @if (!error()) {
     <div class="sp-search">
       <p-iconfield class="sp-search__field">
         <p-inputicon>
@@ -27,9 +27,43 @@
           autocomplete="off"
           aria-label="Search students" />
       </p-iconfield>
-      <p class="sp-search__count">
-        {{ filteredStudents().length }} of {{ allStudents().length }} student{{ allStudents().length !== 1 ? 's' : '' }}
-      </p>
+      <p-button
+        [rounded]="true" severity="info" [outlined]="true"
+        label="Clear"
+        icon="pi pi-filter-slash"
+        (click)="clearFilters()"
+      ></p-button>
+    </div>
+    <div class="sp-filters">
+      <p-select
+        [options]="courseOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="query.course"
+        (onChange)="onFilterChange()"
+        placeholder="Course"
+        appendTo="body"
+      />
+
+      <p-select
+        [options]="courseStatusOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="query.courseStatus"
+        (onChange)="onFilterChange()"
+        placeholder="Course Status"
+        appendTo="body"
+      />
+
+      <p-select
+        [options]="genderOptions"
+        optionLabel="label"
+        optionValue="value"
+        [(ngModel)]="query.gender"
+        (onChange)="onFilterChange()"
+        placeholder="Gender"
+        appendTo="body"
+      />
     </div>
   }
 
@@ -58,27 +92,32 @@
   }
 
   <!-- ── Empty search result ──────────────────────────────────── -->
-  @if (!loading() && !error() && allStudents().length > 0 && filteredStudents().length === 0) {
+  @if (!loading() && !error() && students().length === 0) {
     <div class="sp-empty">
       <i class="pi pi-search sp-empty__icon"></i>
       <p class="sp-empty__msg">No students match "<strong>{{ searchTerm() }}</strong>".</p>
-      <button pButton class="sp-btn sp-btn--outline" label="Clear" icon="pi pi-times"
-        (click)="searchTerm.set('')"></button>
+      <button
+        pButton
+        class="sp-btn sp-btn--outline"
+        label="Clear filters"
+        icon="pi pi-times"
+        (click)="clearFilters()"
+      ></button>
     </div>
   }
 
   <!-- ── No students at all ───────────────────────────────────── -->
-  @if (!loading() && !error() && allStudents().length === 0) {
+  <!-- @if (!loading() && !error() && allStudents().length === 0) {
     <div class="sp-empty">
       <i class="pi pi-users sp-empty__icon"></i>
       <p class="sp-empty__msg">No students found in the system.</p>
     </div>
-  }
+  } -->
 
   <!-- ── Student list ──────────────────────────────────────────── -->
-  @if (!loading() && !error() && filteredStudents().length > 0) {
+  @if (!loading() && !error() && students().length > 0) {
     <div class="sp-list" role="listbox" aria-label="Students">
-      @for (student of filteredStudents(); track student._id) {
+      @for (student of students(); track student._id) {
         <button
           class="sp-row"
           role="option"
@@ -126,6 +165,18 @@
         </button>
       }
     </div>
+  }
+
+  @if (!loading() && !error() && pagination().totalRecords > 0) {
+    <p-paginator
+      [first]="(query.page - 1) * query.limit"
+      [rows]="query.limit"
+      [totalRecords]="pagination().totalRecords"
+      [rowsPerPageOptions]="[5, 10, 25, 50, 100]"
+      [showCurrentPageReport]="true"
+      currentPageReportTemplate="{first} - {last} of {totalRecords}"
+      (onPageChange)="onPageChange($event)"
+    />
   }
 
 </p-dialog>

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, DestroyRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TableModule, ReorderableColumn } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
@@ -23,6 +23,9 @@ import { BaseService } from '../../../../core/services/shared/base.service';
 import { MainLayoutService } from '../../../../main-layout/main-layout.service';
 import { DrawerModule } from 'primeng/drawer';
 
+import { StudentTableQuery } from '../../../../core/models/TableQuery';
+import { ServerTableController, ServerTableService } from '../../../../core/services/shared/server-table.service';
+
 @Component({
   selector: 'app-student-list',
   imports: [CommonModule, TableModule, ButtonModule, IconFieldModule, 
@@ -44,6 +47,9 @@ export class StudentList extends BaseService<Student> {
 
   showCoursesDialog = false;
   selectedCourses: any[] = [];
+
+  searchText = '';
+  private destroyRef = inject(DestroyRef);
   
   allColumns = [
     { field: 'profilePic', header: 'Profile', sortable: false },
@@ -61,19 +67,55 @@ export class StudentList extends BaseService<Student> {
     { field: 'courses', header: 'Courses', sortable: false },
   ];
 
+  courseOptions = [
+    { label: 'All Courses', value: '' },
+    { label: 'MCA', value: 'MCA' },
+    { label: 'MBA', value: 'MBA' },
+    { label: 'BCA', value: 'BCA' },
+    { label: 'BBA', value: 'BBA' }
+  ];
+
+  courseStatusOptions = [
+    { label: 'All Statuses', value: '' },
+    { label: 'Active', value: 'active' },
+    { label: 'Inactive', value: 'inactive' },
+    { label: 'Graduated', value: 'graduated' }
+  ];
+
+  genderOptions = [
+    { label: 'All Genders', value: '' },
+    { label: 'Male', value: 'Male' },
+    { label: 'Female', value: 'Female' },
+    { label: 'Other', value: 'Other' }
+  ];
+
   override selectedColumns = signal([...this.allColumns]);
-  // Override filter to specify fields
-  override globalFilter = [
-      'user.name', 'user.email', 'user.role', 'phone', 'courses',
-      'guardianName', 'guardianContact', 'gender', 'createdBy', 'updatedBy', 
-  ]
+  
+
+  
+  table!: ServerTableController<Student, StudentTableQuery>;
+  selectedCourse = '';
+  selectedCourseStatus = '';
+  selectedGender = '';
+  private serverTableService = inject(ServerTableService);
 
   constructor(authService: AuthService, private mainLayoutService: MainLayoutService, public router: Router, private studentService: StudentService, private confirmService: ConfirmationService) {
     super(authService);
+    this.table = this.serverTableService.create<Student, StudentTableQuery>({
+      initialQuery: {
+        page: 1,
+        limit: 10,
+        sortBy: 'createdAt',
+        sortOrder: 'desc'
+      },
+      loadFn: query => this.studentService.getAllStudents(query),
+      destroyRef: inject(DestroyRef),
+      errorMessage: 'Failed to fetch students'
+    });
   }
   
   ngOnInit(): void {
-    this.fetchItems();
+    this.table.load();
   }
 
   get visibleColumns() {
@@ -96,18 +138,33 @@ export class StudentList extends BaseService<Student> {
     this.filterMenuVisible.update(v => !v);
   }
 
-  fetchItems(): void {
-    this.loading.set(true);
-    this.studentService.getAllStudents().subscribe({
-      next: (data: Student[]) => {
-        this.items.set(data);
-        this.customGlobalFilterItems.set(data);
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to fetch students', err);
-        this.loading.set(false);
-      }
+  // Reads the search value from the input.
+  onSearchInput(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.table.search(value)
+  }
+
+  // Resets pagination whenever filters change.
+  onFilterChange(): void {
+    this.table.updateQuery({
+      course: this.selectedCourse || undefined,
+      courseStatus: this.selectedCourseStatus || undefined,
+      gender: this.selectedGender || undefined
+    });
+  }
+
+  // Clears search and all student filters.
+  clearFilters(): void {
+    this.searchText = '';
+    this.selectedCourse = '';
+    this.selectedCourseStatus = '';
+    this.selectedGender = '';
+
+    this.table.updateQuery({
+      search: undefined,
+      course: undefined,
+      courseStatus: undefined,
+      gender: undefined
     });
   }
 
@@ -147,7 +204,7 @@ export class StudentList extends BaseService<Student> {
                 accept: () => {
                   this.studentService.deleteStudent(id).subscribe({
                         next: () => {
-                          this.fetchItems();
+                          this.table.load();
                         },
                         error: (err) => {
                           console.error('Failed to delete student', err);

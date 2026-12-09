@@ -1,9 +1,12 @@
-// src/app/services/student.service.ts
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Student } from '../../../core/models/Student';
 import { HttpService } from '../../../core/services/common/http.service';
+import { StudentTableQuery } from '../../../core/models/TableQuery';
+import { PaginatedResponse } from '../../../core/models/Pagination';
+import { TableQueryService } from '../../../core/services/shared/table-query.service';
 import { User } from '../../../core/models/User';
+import { TableQuery } from '../../../core/models/TableQuery';
 
 @Injectable({
   providedIn: 'root'
@@ -11,17 +14,27 @@ import { User } from '../../../core/models/User';
 export class StudentService {
 
   private http = inject(HttpService);
+  private tableQuery = inject(TableQueryService);
 
   model:string = 'students';
 
   // Get all students
-  getAllStudents() {
+  getAllStudents(query: StudentTableQuery): Observable<PaginatedResponse<Student>> {
+    const params = this.tableQuery.toHttpParams(query);
+    return this.http.getAll<PaginatedResponse<Student>>(this.model, params);
+  }
+
+  getStudents() {
     return this.http.getAll(this.model);
   }
 
   //Get New Registered students
-  getNewRegisteredStudent() {
-    return this.http.getAll(this.model + '/' + 'new-registered');
+  getNewRegisteredStudents(query: TableQuery): Observable<PaginatedResponse<User>> {
+    const params = this.tableQuery.toHttpParams(query);
+    return this.http.getAll<PaginatedResponse<User>>(
+      `${this.model}/new-registered`,
+      params
+    );
   }
 
   // Get single student by ID
