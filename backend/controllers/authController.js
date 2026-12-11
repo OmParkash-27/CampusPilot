@@ -285,6 +285,8 @@ exports.changePassword = async (req, res) => {
 
     // 6. Update password
     user.password = hashedPassword;
+    // Revoke all active sessions across devices
+    user.refreshTokens = [];
     await user.save();
 
     // 7. Invalidate old tokens → force re-login
