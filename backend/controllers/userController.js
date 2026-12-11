@@ -4,6 +4,22 @@ const Student = require("../models/Student");
 const bcrypt = require('bcryptjs');
 const { uploadProfilePic, deleteFromCloudinary } = require('../utils/cloudinaryHelper');
 const { getUsers } = require('../services/userService');
+
+
+// Convert FormData string values into valid boolean values.
+const parseStatus = (value) => {
+  if (typeof value === 'boolean') return value;
+
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+
+    if (normalized === 'true') return true;
+    if (normalized === 'false') return false;
+  }
+
+  return null;
+};
+
 //get a user
 exports.getUser = async (req, res) => {
   
@@ -54,22 +70,26 @@ exports.updateUserRole = async (req, res) => {
 exports.updateUserStatus = async (req, res) => {
   try {
     const { id } = req.params;
-    let { status } = req.body;
-    if (typeof status === 'string') {
-      status = status.toLowerCase() === 'true';
+    const status = parseStatus(req.body.status);
+    if (status === null) {
+      return res.status(400).json({
+        message: 'Status must be a boolean value'
+      });
     }
     const permanentlyBlocked = !status
-    // if (typeof status !== 'boolean') {
-    //   return res.status(400).json({ message: 'Status must be a boolean' });
-    // }
+    const updateData = {
+      status,
+      loginAttempts: 0,
+      lockUntil: null,
+      permanentlyBlocked,
+    };
 
+    if (permanentlyBlocked) {
+      updateData.refreshTokens = [];
+    }
     const updatedUser = await User.findByIdAndUpdate(
       id,
-      { status,
-        loginAttempts: 0,
-        lockUntil: null,
-        permanentlyBlocked
-       },
+      updateData,
       { new: true }
     ).select('-password -refreshTokens -permanentlyBlocked -loginAttempts -lockUntil');
 
@@ -150,17 +170,24 @@ exports.updateUser = async (req, res) => {
       newProfilePicUrl = await uploadProfilePic(req.file);
     }
 
-    if (typeof status === 'string') {
-      status = status.toLowerCase() === 'true';
+    status = parseStatus(status);
+    if (status === null) {
+      if (newProfilePicUrl) {
+        await deleteFromCloudinary([newProfilePicUrl]);
+      }
+
+      return res.status(400).json({
+        message: 'Status must be a boolean value'
+      });
     }
     const permanentlyBlocked = !status
-
+    if(permanentlyBlocked) user.refreshTokens = [];
     const oldProfilePic = user.profilePic;
 
     user.name = name || user.name;
     user.email = email || user.email;
     user.role = role || user.role;
-    user.status = status || user.status;
+    user.status = status;
     user.permanentlyBlocked = permanentlyBlocked;
     if (newProfilePicUrl) user.profilePic = newProfilePicUrl;
 
