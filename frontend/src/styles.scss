@@ -11,6 +11,26 @@
   --header-section: bisque;
   --border-black-white: black;
 
+  /* Navbar / layout header */
+  --header-bg-gradient: linear-gradient(145deg, #02020224 0%, #0d47a1 100%);
+
+  /* Form / card surfaces */
+  --form-card-bg: #ffffff;
+  --form-card-border: #e2e8f0;
+  --form-input-border: #d1d5db;
+  --form-input-bg: #ffffff;
+  --form-input-color: #111827;
+  --form-label-color: #374151;
+  --form-cancel-bg: #e5e7eb;
+  --form-cancel-color: #374151;
+
+  /* Page-level surfaces for plain pages (login, about, contact) */
+  --page-bg: #f1f5f9;
+  --page-text: #0f172a;
+  --page-text-muted: #64748b;
+  --page-heading-color: #1e3a8a;
+  --page-link-color: #2563eb;
+
   /* Home page tokens — light mode */
   --home-hero-bg-from: #e8f5e9;
   --home-hero-bg-to: #e3f2fd;
@@ -121,6 +141,26 @@
   --header-section: #c99f6b;
   --border-black-white: white;
 
+  /* Navbar / layout header — dark mode uses the specified gradient */
+  --header-bg-gradient: linear-gradient(310deg, #02020224 0%, rgb(12 169 241) 100%);
+
+  /* Form / card surfaces — dark mode */
+  --form-card-bg: #1e293b;
+  --form-card-border: rgba(255, 255, 255, 0.1);
+  --form-input-border: rgba(255, 255, 255, 0.15);
+  --form-input-bg: #0f172a;
+  --form-input-color: #e2e8f0;
+  --form-label-color: #cbd5e1;
+  --form-cancel-bg: rgba(255, 255, 255, 0.08);
+  --form-cancel-color: #cbd5e1;
+
+  /* Page-level surfaces — dark mode */
+  --page-bg: #0f172a;
+  --page-text: #e2e8f0;
+  --page-text-muted: #94a3b8;
+  --page-heading-color: #93c5fd;
+  --page-link-color: #60a5fa;
+
   /* Home page tokens — dark mode */
   --home-hero-bg-from: #0f172a;
   --home-hero-bg-to: #1e293b;
@@ -224,6 +264,11 @@
 
 label {
   color: var(--label-color);
+  transition: color 0.3s ease;
+}
+
+body, html {
+  transition: background-color 0.3s ease;
 }
 
 *{
@@ -241,6 +286,163 @@ label {
 
 .p-invalid {
   border-color: var(--p-red-500) !important;
+}
+
+/* ── Global dark-mode PrimeNG surface fixes ────────────────────────────────────
+   These rules apply only when .my-dark is on <html>. They patch PrimeNG Aura
+   components that don't fully follow the dark surface tokens.             */
+:root.my-dark {
+
+  /* Drawer (mobile sidebar) */
+  .p-drawer {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.08) !important;
+  }
+
+  /* Popover (user profile popup) */
+  .p-popover {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
+  }
+
+  /* ConfirmDialog */
+  .p-confirmdialog {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+  }
+
+  /* DynamicDialog (Change Password, Device Management) */
+  .p-dialog {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+
+    .p-dialog-header {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-bottom-color: rgba(255,255,255,0.08) !important;
+    }
+
+    .p-dialog-content {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+
+    .p-dialog-footer {
+      background: #1e293b !important;
+      border-top-color: rgba(255,255,255,0.08) !important;
+    }
+  }
+
+  /* Chip (user chip in header) */
+  .p-chip {
+    background: rgba(255,255,255,0.12) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(255,255,255,0.15) !important;
+  }
+
+  /* Menubar (sidebar navigation) */
+  .p-menubar {
+    background: transparent !important;
+    border-color: transparent !important;
+  }
+  .p-menubar-item-link {
+    color: var(--p-navigation-item-color) !important;
+  }
+  .p-menubar-item:hover > .p-menubar-item-content {
+    background: rgba(255,255,255,0.06) !important;
+  }
+
+  /* DataTable */
+  .p-datatable {
+    .p-datatable-header {
+      background: #1e293b !important;
+      border-color: rgba(255,255,255,0.07) !important;
+    }
+    .p-datatable-thead > tr > th {
+      background: #162032 !important;
+      color: #94a3b8 !important;
+      border-color: rgba(255,255,255,0.07) !important;
+    }
+    .p-datatable-tbody > tr {
+      background: #1e293b !important;
+      color: #e2e8f0 !important;
+      border-color: rgba(255,255,255,0.05) !important;
+      &:hover { background: #263548 !important; }
+    }
+    .p-datatable-tfoot > tr > td {
+      background: #1e293b !important;
+    }
+    .p-paginator {
+      background: #1e293b !important;
+      color: #94a3b8 !important;
+      border-color: rgba(255,255,255,0.07) !important;
+    }
+  }
+
+  /* Select / dropdown */
+  .p-select {
+    background: #0f172a !important;
+    border-color: rgba(255,255,255,0.15) !important;
+    color: #e2e8f0 !important;
+  }
+  .p-select-overlay {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    color: #e2e8f0 !important;
+  }
+  .p-select-option:hover,
+  .p-select-option.p-select-option-selected {
+    background: rgba(59,130,246,0.15) !important;
+  }
+
+  /* InputText */
+  .p-inputtext {
+    background: #0f172a !important;
+    border-color: rgba(255,255,255,0.15) !important;
+    color: #e2e8f0 !important;
+    &:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59,130,246,0.2) !important; }
+    &::placeholder { color: #64748b !important; }
+  }
+
+  /* FileUpload */
+  .p-fileupload {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    color: #e2e8f0 !important;
+    .p-fileupload-header {
+      background: #162032 !important;
+      border-color: rgba(255,255,255,0.07) !important;
+    }
+    .p-fileupload-content {
+      background: #1e293b !important;
+      border-color: rgba(255,255,255,0.07) !important;
+    }
+  }
+
+  /* DatePicker */
+  .p-datepicker {
+    background: #1e293b !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    color: #e2e8f0 !important;
+    .p-datepicker-header {
+      background: #162032 !important;
+      border-color: rgba(255,255,255,0.07) !important;
+      color: #e2e8f0 !important;
+    }
+    .p-datepicker-day-cell:not(.p-datepicker-other-month) .p-datepicker-day:hover {
+      background: rgba(59,130,246,0.15) !important;
+    }
+    .p-datepicker-day.p-datepicker-day-selected {
+      background: #2563eb !important;
+    }
+  }
+
+  /* SpeedDial backdrop */
+  .speed-dial-wrapper {
+    background: rgba(15, 23, 42, 0.5) !important;
+    border: 1px solid rgba(255,255,255,0.08) !important;
+  }
 }
 
 /* ── Typing Lab: hide sidebar menu item on mobile/tablet (<900 px) ─────────────

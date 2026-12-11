@@ -1,0 +1,58 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Upload Student Files — theme-aware styles
+// ─────────────────────────────────────────────────────────────────────────────
+
+:host {
+  display: block;
+  min-height: 100%;
+  padding: 1.25rem;
+  background: var(--dash-page-bg, #f1f5f9);
+  transition: background 0.3s ease;
+}
+
+// ── Page heading ──────────────────────────────────────────────────────────────
+h2, h3 {
+  color: var(--dash-text-primary, #0f172a);
+}
+
+// ── Upload card container ─────────────────────────────────────────────────────
+.upload-card,
+p-card {
+  background: var(--form-card-bg, #fff);
+  border: 1px solid var(--form-card-border, #e2e8f0);
+  border-radius: 1rem;
+  color: var(--dash-text-primary, #0f172a);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+// ── PrimeNG FileUpload dark-mode fix ──────────────────────────────────────────
+::ng-deep p-fileupload {
+  .p-fileupload {
+    background: var(--form-card-bg, #fff) !important;
+    border: 1px solid var(--form-card-border, #e2e8f0) !important;
+    border-radius: 0.75rem !important;
+    overflow: hidden;
+  }
+
+  .p-fileupload-header {
+    background: var(--dash-table-header-bg, #f8fafc) !important;
+    border-bottom: 1px solid var(--form-card-border, #e2e8f0) !important;
+    color: var(--dash-text-primary, #0f172a) !important;
+  }
+
+  .p-fileupload-content {
+    background: var(--form-card-bg, #fff) !important;
+    color: var(--dash-text-primary, #0f172a) !important;
+  }
+}
+
+// ── Galleria / photo grid ─────────────────────────────────────────────────────
+::ng-deep p-galleria {
+  .p-galleria {
+    background: transparent !important;
+  }
+
+  .p-galleria-thumbnail-container {
+    background: var(--dash-table-header-bg, #f8fafc) !important;
+  }
+}
