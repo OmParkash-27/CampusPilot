@@ -3,8 +3,8 @@
 }
 
 ::ng-deep .p-datatable-table-container {
-      overflow: auto;
-      min-height: calc(100vh - 352px);
+  overflow: auto;
+  min-height: calc(100vh - 352px);
 }
 
 .list-card {
@@ -12,38 +12,37 @@
   overflow: auto;
   margin: 3px;
   padding: 1rem;
-  background: #fff;
+  background: var(--form-card-bg, #fff);
+  border: 1px solid var(--form-card-border, #e2e8f0);
   border-radius: 1rem;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-
-  // h2 {
-  //   text-align: center;
-  //   margin-bottom: 1.5rem;
-  //   color: var(--card-heading-color);
-  // }
+  box-shadow: var(--dash-card-shadow, 0 2px 6px rgba(0,0,0,0.08));
+  color: var(--dash-text-primary, #0f172a);
+  transition: background 0.3s ease, border-color 0.3s ease;
 
   .filter-section {
     max-width: 748px;
   }
 
   .action-icons {
-  display: flex;
-  gap: 0.8rem;  // space between icons
-  align-items: center;
+    display: flex;
+    gap: 0.8rem;
+    align-items: center;
 
-  .edit-icon {
-    color: #42A5F5;
-    cursor: pointer;
+    .edit-icon {
+      color: #42A5F5;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      &:hover { opacity: 0.75; }
+    }
+
+    .delete-icon {
+      color: #FF7043;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+      &:hover { opacity: 0.75; }
+    }
   }
 
-  .delete-icon {
-    color: #FF7043;
-    cursor: pointer;
-  }
-}
-
-
-  // Make table scrollable on small screens
   @media (max-width: 768px) {
     table {
       display: block;
@@ -51,6 +50,7 @@
       white-space: nowrap;
     }
   }
+
   @media (max-width: 880px) {
     #searchBox {
       max-width: 120px;

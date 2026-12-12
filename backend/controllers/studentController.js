@@ -345,7 +345,7 @@ exports.uploadDocuments = async (req, res) => {
       student.photos.push(...uploaded);
     }
     
-    // New document upload
+    // New document upload (images + PDFs via the 'documents' field)
     const documentFiles = req.files?.documents || [];
 
     if (documentFiles.length) {
@@ -353,7 +353,7 @@ exports.uploadDocuments = async (req, res) => {
       student.documents.push(...uploadedDocuments);
     }
 
-    if (!uploadedPhotos.length && !uploadedDocuments.length) {
+    if (!uploaded.length && !uploadedDocuments.length) {
       return res.status(400).json({
         message: "Please select at least one document"
       });
@@ -366,7 +366,7 @@ exports.uploadDocuments = async (req, res) => {
     });
   } catch (err) {
     if(uploaded.length) await deleteFromCloudinary(uploaded);
-    if (uploadedDocuments.length)await deleteDocumentsFromCloudinary(uploadedDocuments);
+    if (uploadedDocuments.length) await deleteDocumentsFromCloudinary(uploadedDocuments);
     res.status(500).json({ message: "Error uploading documents", error: err.message });
   }
 };

@@ -1,15 +1,21 @@
 .contact-container {
-    max-width: 100%;
-    margin: auto;
-    min-height: 100%;
+  max-width: 100%;
+  margin: auto;
+  min-height: 100%;
+  padding: 1.5rem;
+  background: var(--page-bg, #f1f5f9);
+  color: var(--page-text, #0f172a);
+  transition: background 0.3s ease, color 0.3s ease;
+
   h1 {
-    color: var(--primary-color);
+    color: var(--page-heading-color, #1e3a8a);
   }
 
   label {
     font-weight: 600;
     display: block;
     margin-bottom: 0.3rem;
+    color: var(--form-label-color, #374151);
   }
 
   .p-error {
@@ -20,10 +26,11 @@
 
   .contact-info {
     font-size: 0.95rem;
+    color: var(--page-text, #0f172a);
 
     i {
       margin-right: 0.5rem;
-      color: var(--primary-color);
+      color: var(--page-link-color, #2563eb);
     }
   }
 }

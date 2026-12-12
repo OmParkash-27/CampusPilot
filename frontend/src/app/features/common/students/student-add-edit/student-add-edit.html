@@ -6,31 +6,23 @@
     <!-- Name -->
     <div class="form-group">
       <label for="name">Name</label>
-      <input id="name" type="text" pInputText formControlName="name"  />
-      <small *ngIf="f['name'].touched && f['name'].hasError('required')" class="p-error">
-        Name is required
-      </small>
+      <input id="name" type="text" pInputText formControlName="name" />
+      <small *ngIf="f['name'].touched && f['name'].hasError('required')" class="p-error">Name is required</small>
     </div>
 
     <!-- Email -->
     <div class="form-group">
       <label for="email">Email</label>
       <input id="email" type="email" pInputText formControlName="email" />
-      <small *ngIf="f['email'].touched && f['email'].hasError('required')" class="p-error">
-        Email is required
-      </small>
-      <small *ngIf="f['email'].touched && f['email'].hasError('email')" class="p-error">
-        Enter valid email
-      </small>
+      <small *ngIf="f['email'].touched && f['email'].hasError('required')" class="p-error">Email is required</small>
+      <small *ngIf="f['email'].touched && f['email'].hasError('email')" class="p-error">Enter valid email</small>
     </div>
 
     <!-- Roll No -->
     <div class="form-group">
       <label for="rollNo">Roll No</label>
       <input id="rollNo" type="text" pInputText formControlName="rollNo" />
-      <small *ngIf="f['rollNo'].touched && f['rollNo'].hasError('required')" class="p-error">
-        Roll No is required
-      </small>
+      <small *ngIf="f['rollNo'].touched && f['rollNo'].hasError('required')" class="p-error">Roll No is required</small>
     </div>
 
     <!-- Enrollment No -->
@@ -49,9 +41,7 @@
     <div class="form-group">
       <label for="gender">Gender</label>
       <p-select [options]="genderList" formControlName="gender" placeholder="Select Gender"></p-select>
-      <small *ngIf="f['gender'].touched && f['gender'].hasError('required')" class="p-error">
-        Gender is required
-      </small>
+      <small *ngIf="f['gender'].touched && f['gender'].hasError('required')" class="p-error">Gender is required</small>
     </div>
 
     <!-- Phone -->
@@ -65,9 +55,9 @@
       <label>Address</label>
       <div formGroupName="address" class="address-grid">
         <input pInputText placeholder="Street" formControlName="street" />
-        <input pInputText placeholder="City" formControlName="city" />
-        <input pInputText placeholder="State" formControlName="state" />
-        <input pInputText placeholder="Zip" formControlName="zip" />
+        <input pInputText placeholder="City"   formControlName="city" />
+        <input pInputText placeholder="State"  formControlName="state" />
+        <input pInputText placeholder="Zip"    formControlName="zip" />
       </div>
     </div>
 
@@ -83,15 +73,24 @@
       <input id="guardianContact" type="text" pInputText formControlName="guardianContact" />
     </div>
 
-    <!-- profilePic -->
+    <!-- Profile Picture -->
     <div class="form-group">
       <label>Profile Picture</label>
       <div *ngIf="previewUrl()" class="mb-2">
-        <img [src]="previewUrl()" alt="Profile Picture" width="120" style="border-radius: 8px;" />
+        <img [src]="previewUrl()!" alt="Profile Picture" width="120" style="border-radius: 8px;" />
       </div>
-      <p-fileUpload [disabled]="isPartialAdd()" name="profilePic" customUpload (onSelect)="onFileSelect($event)" (onRemove)="onFileDeSelect($event)" chooseLabel="Choose" accept="image/*" maxFileSize="1000000" auto="true" ></p-fileUpload>
+      <p-fileUpload
+        [disabled]="isPartialAdd()"
+        name="profilePic"
+        customUpload
+        (onSelect)="onFileSelect($event)"
+        (onRemove)="onFileDeSelect($event)"
+        chooseLabel="Choose"
+        accept="image/*"
+        maxFileSize="1000000"
+        auto="true">
+      </p-fileUpload>
     </div>
-
 
     <!-- Courses -->
     <div class="form-group">
@@ -104,9 +103,9 @@
               Course is required
             </small>
           </div>
-
           <div class="batch-year">
-            <p-datepicker inputId="batchYear" formControlName="batchYear" view="year" dateFormat="yy"  [minDate]="minDateBatch" [maxDate]="maxDateBatch" placeholder="Batch year" />
+            <p-datepicker inputId="batchYear" formControlName="batchYear" view="year" dateFormat="yy"
+              [minDate]="minDateBatch" [maxDate]="maxDateBatch" placeholder="Batch year" />
             <small *ngIf="course.get('batchYear')?.touched && course.get('batchYear')?.hasError('required')" class="p-error">
               Batch Year is required
             </small>
@@ -114,22 +113,82 @@
           <div class="student-status">
             <p-select [options]="statusList" formControlName="status"></p-select>
           </div>
-          <button pButton type="button" icon="pi pi-trash" class="remove-btn" (click)="removeCourse(i)" *ngIf="courses.length > 1"></button>
+          <button pButton type="button" icon="pi pi-trash" class="remove-btn"
+            (click)="removeCourse(i)" *ngIf="courses.length > 1"></button>
         </div>
-        <button pButton type="button" label="Add Course" icon="pi pi-plus" class="add-course-btn" (click)="addCourse()"></button>
+        <button pButton type="button" label="Add Course" icon="pi pi-plus"
+          class="add-course-btn" (click)="addCourse()"></button>
       </div>
     </div>
 
-    <!-- Docs as Photos -->
-    <div class="form-group">
-      <label>Student's Docs Photos</label>
-      <div class="photos-preview flex flex-row flex-wrap">
-        <div *ngFor="let p of photoPreviews; let i=index" class="photo-item">
-          <img [src]="p" width="100" style="border-radius:6px; max-height: 90px; object-fit: cover;" />
-          <button type="button" pButton icon="pi pi-trash" class="p-button-rounded p-button-danger p-button-sm mr-2" (click)="onOldPhotoRemove(p, i)"></button>
+    <!-- ── Documents Section ──────────────────────────────────────────────── -->
+
+    <!-- Legacy image-only photos (photos[] field) — still shown for backward compat -->
+    <div class="form-group" *ngIf="photoPreviews.length">
+      <label>Existing Photos (Legacy)</label>
+      <div class="photos-preview flex flex-row flex-wrap gap-2">
+        <div *ngFor="let p of photoPreviews; let i=index" class="photo-item flex flex-column align-items-center gap-1">
+          <img [src]="p" width="90" style="border-radius:6px; max-height:80px; object-fit:cover;" />
+          <button type="button" pButton icon="pi pi-trash"
+            class="p-button-rounded p-button-danger p-button-sm"
+            (click)="onOldPhotoRemove(p, i)">
+          </button>
         </div>
       </div>
-      <p-fileUpload name="photos" multiple="true" customUpload (onSelect)="onPhotosSelect($event)" (onRemove)="onRemoveFile($event)" chooseLabel="Add Photos" accept="image/*" fileLimit="10" maxFileSize="1000000" auto="true"></p-fileUpload>
+    </div>
+
+    <!-- Structured documents (documents[] field) — images AND PDFs -->
+    <div class="form-group" *ngIf="existingDocuments.length">
+      <label>Existing Documents</label>
+      <div class="docs-preview flex flex-row flex-wrap gap-2">
+        <div *ngFor="let doc of existingDocuments; let i=index"
+          class="doc-item flex flex-column align-items-center gap-1"
+          style="max-width: 110px;">
+
+          <!-- PDF thumbnail -->
+          <div *ngIf="isPdf(doc)"
+            class="pdf-thumb flex flex-column align-items-center justify-content-center gap-1"
+            style="width:90px; height:80px; border-radius:6px; border:1px solid #e2e8f0;
+                   background:#fff5f5; cursor:pointer;"
+            (click)="openDoc(doc.url)">
+            <i class="pi pi-file-pdf" style="font-size:1.8rem; color:#e53935;"></i>
+            <small style="font-size:0.6rem; text-align:center; word-break:break-all; padding:0 4px;">
+              {{ doc.originalName }}
+            </small>
+          </div>
+
+          <!-- Image thumbnail -->
+          <div *ngIf="!isPdf(doc)" style="position:relative;">
+            <img [src]="doc.url" width="90"
+              style="border-radius:6px; max-height:80px; object-fit:cover;" />
+            <small style="font-size:0.6rem; display:block; text-align:center; word-break:break-all;">
+              {{ doc.originalName }}
+            </small>
+          </div>
+
+          <button type="button" pButton icon="pi pi-trash"
+            class="p-button-rounded p-button-danger p-button-sm"
+            (click)="onExistingDocumentRemove(doc, i)">
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload new documents (images + PDFs → fieldname 'documents') -->
+    <div class="form-group">
+      <label>Upload Documents <small style="font-weight:400; color:#888;">(Images &amp; PDFs, max 2 MB each)</small></label>
+      <p-fileUpload
+        name="documents"
+        multiple="true"
+        customUpload
+        (onSelect)="onDocumentsSelect($event)"
+        (onRemove)="onDocumentRemove($event)"
+        chooseLabel="Add Documents"
+        fileLimit="10"
+        accept="image/*,.pdf,application/pdf"
+        maxFileSize="2000000"
+        auto="true">
+      </p-fileUpload>
     </div>
 
     <!-- Buttons -->
@@ -137,5 +196,6 @@
       <button [disabled]="studentForm.invalid" pButton type="submit" label="Save Student" class="submit-btn"></button>
       <button pButton type="button" label="Cancel" class="cancel-btn" (click)="onCancel()"></button>
     </div>
+
   </form>
 </div>
