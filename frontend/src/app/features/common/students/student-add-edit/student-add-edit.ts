@@ -1,7 +1,7 @@
 import { Component, Input, OnInit, Output, EventEmitter, signal, effect } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { User } from '../../../../core/models/User';
-import { Student } from '../../../../core/models/Student';
+import { Student, StudentDocument } from '../../../../core/models/Student';
 import { StudentService } from '../student.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -38,23 +38,33 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
   studentForm!: FormGroup;
   isEditMode = false;
   isPartialAdd = signal(false);
-  previewUrl = signal<string | null>(null); // profilePic preview
-  photoPreviews: string[] = []; // multiple photos preview
+  previewUrl = signal<string | null>(null);
+
+  // Legacy image-only photos from DB (photos[])
+  photoPreviews: string[] = [];
+  photosRemoveUrls: string[] = [];
+
+  // Structured documents from DB (documents[])
+  existingDocuments: StudentDocument[] = [];
+  documentsToDelete: string[] = []; // _id strings of documents to delete
+
+  // New files selected in the UI but not yet sent
+  selectedDocuments: File[] = [];
+
   minDateBatch: Date = new Date(1990, 0, 1);
   maxDateBatch: Date = new Date();
-    // Data
+
   userData?: User;
   studentData?: Student;
-  photosRemoveUrls:string[]= [];
 
   formEffect = effect(() => {
-      if (this.isPartialAdd()) {
-        this.studentForm.get('name')?.disable({ emitEvent: false });
-        this.studentForm.get('email')?.disable({ emitEvent: false });
-      } else {
-        this.studentForm.get('name')?.enable({ emitEvent: false });
-        this.studentForm.get('email')?.enable({ emitEvent: false });
-      }
+    if (this.isPartialAdd()) {
+      this.studentForm.get('name')?.disable({ emitEvent: false });
+      this.studentForm.get('email')?.disable({ emitEvent: false });
+    } else {
+      this.studentForm.get('name')?.enable({ emitEvent: false });
+      this.studentForm.get('email')?.enable({ emitEvent: false });
+    }
   });
 
   coursesList = [
@@ -84,7 +94,7 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
     private router: Router,
     authService: AuthService
   ) {
-    super(authService)
+    super(authService);
   }
 
   ngOnInit(): void {
@@ -120,7 +130,7 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
       this.isPartialAdd.set(true);
       this.loadUser(userId);
     } else {
-      this.addCourse(); // kam se kam ek course blank
+      this.addCourse();
     }
   }
 
@@ -128,9 +138,9 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
     this.userService.getUserById(userId).subscribe(user => {
       this.userData = user;
       this.studentForm.patchValue({
-      name: this.userData?.name,
-      email: this.userData?.email
-      })
+        name: this.userData?.name,
+        email: this.userData?.email
+      });
       if (this.userData?.profilePic) {
         this.previewUrl.set(this.userData.profilePic);
       }
@@ -140,53 +150,51 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
 
   private loadStudent(studentId: string) {
     this.studentService.getStudentById(studentId).subscribe(student => {
-    this.studentData = student;
-    this.userData = student.user as any;
+      this.studentData = student;
+      this.userData = student.user as any;
 
-    this.studentForm.patchValue({
-      userId: (this.studentData?.user as any)?._id,
-      name: this.userData?.name,
-      email: this.userData?.email,
-      rollNo: this.studentData?.rollNo,
-      enrollmentNo: this.studentData?.enrollmentNo,
-      dob: this.studentData?.dob ? fromUTCDate(this.studentData?.dob) : null,
-      gender: this.studentData?.gender,
-      phone: this.studentData?.phone,
-      address: this.studentData?.address,
-      guardianName: this.studentData?.guardianName,
-      guardianContact: this.studentData?.guardianContact,
+      this.studentForm.patchValue({
+        userId: (this.studentData?.user as any)?._id,
+        name: this.userData?.name,
+        email: this.userData?.email,
+        rollNo: this.studentData?.rollNo,
+        enrollmentNo: this.studentData?.enrollmentNo,
+        dob: this.studentData?.dob ? fromUTCDate(this.studentData?.dob) : null,
+        gender: this.studentData?.gender,
+        phone: this.studentData?.phone,
+        address: this.studentData?.address,
+        guardianName: this.studentData?.guardianName,
+        guardianContact: this.studentData?.guardianContact,
+      });
+
+      this.courses.clear();
+      if (this.studentData?.courses?.length) {
+        this.studentData.courses.forEach(c =>
+          this.addCourse(c.course, new Date(c.batchYear, 0, 1), c.status)
+        );
+      } else {
+        this.addCourse();
+      }
+
+      if (this.studentData.user?.profilePic) {
+        this.previewUrl.set(this.studentData?.user?.profilePic);
+      }
+
+      // Legacy image-only photos
+      if (this.studentData?.photos?.length) {
+        this.photoPreviews = [...this.studentData.photos];
+      }
+
+      // Structured documents (images + PDFs)
+      if (this.studentData?.documents?.length) {
+        this.existingDocuments = [...this.studentData.documents];
+      }
     });
-
-    // reset courses formArray
-    this.courses.clear();
-    if (this.studentData?.courses?.length) {
-      this.studentData.courses.forEach(c =>
-        this.addCourse(c.course, new Date(c.batchYear,0,1), c.status)
-      );
-    } else {
-      this.addCourse();
-    }
-
-    if (this.studentData.user?.profilePic) {
-      this.previewUrl.set(this.studentData?.user?.profilePic);
-    }
-    if (this.studentData?.photos?.length) {
-      this.photoPreviews = this.studentData.photos;
-    }
-  });
   }
 
-  get f() {
-    return this.studentForm.controls;
-  }
-
-  get address() {
-    return (this.studentForm.get('address') as FormGroup).controls;
-  }
-
-  get courses(): FormArray {
-    return this.studentForm.get('courses') as FormArray;
-  }
+  get f() { return this.studentForm.controls; }
+  get address() { return (this.studentForm.get('address') as FormGroup).controls; }
+  get courses(): FormArray { return this.studentForm.get('courses') as FormArray; }
 
   addCourse(course: string = '', batchYear: Date | null = null, status: string = 'active') {
     this.courses.push(
@@ -202,113 +210,135 @@ export class AddEditStudent extends BaseService<Student> implements OnInit {
     this.courses.removeAt(index);
   }
 
-  //for Profile
+  // ── Profile picture ──────────────────────────────────────────────────────────
   onFileSelect(event: any) {
-    if (event.files[0].size > 1000000){
+    if (event.files[0].size > 1_000_000) {
       event.currentFiles.splice(event.currentFiles.indexOf(event.files[0]), 1);
       return;
-    } 
-    if (event.files && event.files.length) {
+    }
+    if (event.files?.length) {
       this.studentForm.patchValue({ profilePic: event.files[0] });
       this.previewUrl.set(null);
     }
   }
 
   onFileDeSelect(event: any) {
-    this.studentForm.patchValue({profilePic: null});    
+    this.studentForm.patchValue({ profilePic: null });
   }
 
-  // Multiple Photos for docs
+  // ── Legacy photos (images only) ──────────────────────────────────────────────
   onPhotosSelect(event: any) {
-    const maxSize = 1000000; // 1 MB
+    const maxSize = 1_000_000;
     const validFiles: File[] = [];
-
-    if (event.files && event.files.length) {
-      const filesArray = Array.from(event.files);
-      filesArray.forEach((file: any) => {
-        if (file.size <= maxSize) {
-          validFiles.push(file);
-        } 
+    if (event.files?.length) {
+      (Array.from(event.files) as File[]).forEach(file => {
+        if (file.size <= maxSize) validFiles.push(file);
       });
-
-      // Patch only valid files
-      const currentPhotos = this.studentForm.get('photos')?.value || [];
-      this.studentForm.patchValue({ photos: [...currentPhotos, ...validFiles] });
+      const current = this.studentForm.get('photos')?.value || [];
+      this.studentForm.patchValue({ photos: [...current, ...validFiles] });
     }
   }
 
-  //for deselect photo
   onRemoveFile(event: any) {
-    if(event.file) {
-      const currentPhotos = this.studentForm.get('photos')?.value || [];
-      const updatedPhotos = currentPhotos.filter((photo: File) => photo !== event.file);
-      this.studentForm.patchValue({ photos: updatedPhotos });
+    if (event.file) {
+      const current: File[] = this.studentForm.get('photos')?.value || [];
+      this.studentForm.patchValue({
+        photos: current.filter(f => f !== event.file)
+      });
     }
   }
 
-  //for old photos from backend
   onOldPhotoRemove(photoUrl: string, index: number) {
-    this.studentData?.photos?.splice(index, 1);
-    // this.studentData?.photos?.length ? this.photoPreviews = this.studentData?.photos : this.photoPreviews = [];
+    this.photoPreviews.splice(index, 1);
     this.photosRemoveUrls.push(photoUrl);
   }
 
+  // ── New documents (images + PDFs, fieldname: 'documents') ───────────────────
+  onDocumentsSelect(event: any) {
+    const maxSize = 2_000_000; // 2 MB (matches backend limit)
+    if (event.files?.length) {
+      (Array.from(event.files) as File[]).forEach(file => {
+        if (file.size <= maxSize) {
+          this.selectedDocuments.push(file);
+        }
+      });
+    }
+  }
+
+  onDocumentRemove(event: any) {
+    if (event.file) {
+      this.selectedDocuments = this.selectedDocuments.filter(f => f !== event.file);
+    }
+  }
+
+  /** Mark an existing DB document for deletion. */
+  onExistingDocumentRemove(doc: StudentDocument, index: number) {
+    this.existingDocuments.splice(index, 1);
+    if (doc._id) {
+      this.documentsToDelete.push(doc._id);
+    }
+  }
+
+  isPdf(doc: StudentDocument): boolean {
+    return doc.mimeType === 'application/pdf' || doc.format?.toLowerCase() === 'pdf';
+  }
+
+  openDoc(url: string): void {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  // ── Save ─────────────────────────────────────────────────────────────────────
   saveStudent() {
     const formData = new FormData();
     const formValue = this.studentForm.value;
 
-    // normal fields
-    if(formValue.userId) {
-      formData.append('userId', formValue.userId);
-    }
-    formData.append('name', formValue.name);
-    formData.append('email', formValue.email);
-    formData.append('rollNo', formValue.rollNo);
-    formData.append('enrollmentNo', formValue.enrollmentNo);
-    formData.append('dob', toUTCDate(formValue.dob) || '');
-    formData.append('gender', formValue.gender);
-    formData.append('phone', formValue.phone);
-    formData.append('guardianName', formValue.guardianName);
-    formData.append('guardianContact', formValue.guardianContact);
+    if (formValue.userId) formData.append('userId', formValue.userId);
+    formData.append('name',            formValue.name   ?? '');
+    formData.append('email',           formValue.email  ?? '');
+    formData.append('rollNo',          formValue.rollNo ?? '');
+    formData.append('enrollmentNo',    formValue.enrollmentNo ?? '');
+    formData.append('dob',             toUTCDate(formValue.dob) || '');
+    formData.append('gender',          formValue.gender ?? '');
+    formData.append('phone',           formValue.phone  ?? '');
+    formData.append('guardianName',    formValue.guardianName    ?? '');
+    formData.append('guardianContact', formValue.guardianContact ?? '');
+    formData.append('address',  JSON.stringify(formValue.address));
+    formData.append('courses',  JSON.stringify(normalizeCourses(formValue.courses)));
 
-    // data in formData always should be string to send on server
-    formData.append('address', JSON.stringify(formValue.address));
-
-    const courses = normalizeCourses(formValue.courses);
-    formData.append('courses', JSON.stringify(courses));
-
-    // files (single profilePic)
-    if (formValue.profilePic) {      
+    if (formValue.profilePic) {
       formData.append('profilePic', formValue.profilePic);
     }
 
-    // multiple photos
-    if (formValue.photos && formValue.photos.length) {
-      formValue.photos.forEach((file: File) => {
-        formData.append('photos', file);
-      });
+    // Legacy image-only photos (fieldname: 'photos')
+    if (formValue.photos?.length) {
+      formValue.photos.forEach((file: File) => formData.append('photos', file));
     }
 
-    // Call service
-    if (this.isEditMode) {
-      formData.append("deletePhotosUrls", JSON.stringify(this.photosRemoveUrls));
+    // New documents — images AND PDFs (fieldname: 'documents')
+    if (this.selectedDocuments.length) {
+      this.selectedDocuments.forEach(file => formData.append('documents', file));
+    }
 
-      this.studentService.updateStudent(this.studentData!._id!, formData).subscribe(()=>{
+    if (this.isEditMode) {
+      formData.append('deletePhotosUrls',  JSON.stringify(this.photosRemoveUrls));
+      formData.append('deleteDocumentIds', JSON.stringify(this.documentsToDelete));
+
+      this.studentService.updateStudent(this.studentData!._id!, formData).subscribe(() => {
         this.navigateToList();
       });
     } else {
-      if(this.isPartialAdd()) formData.append('userId', this.userData?._id!);
-      this.studentService.createStudent(formData).subscribe(()=>{
+      if (this.isPartialAdd()) formData.append('userId', this.userData?._id!);
+      this.studentService.createStudent(formData).subscribe(() => {
         this.navigateToList();
       });
     }
   }
 
   navigateToList() {
-    this.router.navigate([`${this.loggedUserRole + '/common/student-list'}`]);
+    this.router.navigate([`${this.loggedUserRole}/common/student-list`]);
   }
 
   onCancel() {
-    this.router.navigate(['/common/student-list']);
+    this.navigateToList();
   }
 }
