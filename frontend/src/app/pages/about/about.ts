@@ -1,13 +1,11 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { CardModule } from 'primeng/card';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-about',
-  imports: [CommonModule, CardModule],
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './about.html',
   styleUrl: './about.scss'
 })
-export class About {
-
-}
+export class About {}
