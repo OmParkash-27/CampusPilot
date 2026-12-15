@@ -20,7 +20,8 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     id: 'home',
     label: 'Home',
     icon: 'pi pi-home',
-    routerLink: '/',
+    routerLink: '/home',                              // was '/' — matched every URL as a prefix
+    routerLinkActiveOptions: { exact: true },         // only activate on the exact /home route
     visible: false,
     public: true,
     showWhenLoggedIn: true,
@@ -38,20 +39,6 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     public: false,
     showWhenLoggedIn: true,
     roles: ['admin'],
-  },
-
-  {
-    id: 'users',
-    label: 'Users',
-    icon: 'pi pi-users',
-    roles: ['admin'],
-    visible: false,
-    public: false,
-    showWhenLoggedIn: true,
-    items: [
-      { id: 'create-user', label: 'Create', icon: 'pi pi-user-plus', routerLink: '/admin/user-add-edit',visible:false, public:false, showWhenLoggedIn: true, roles: ['admin'] },
-      { id: 'list-users', label: 'List', icon: 'pi pi-list', routerLink: '/admin/user-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin'] }
-    ]    
   },
   
   // Editor menu
@@ -76,20 +63,7 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     showWhenLoggedIn: true,
     roles: ['admin', 'teacher'],
   },
-  {
-    id: 'students',
-    label: 'Students',
-    icon: 'pi pi-graduation-cap',
-    visible: false,
-    public: false,
-    showWhenLoggedIn: true,
-    roles: ['admin', 'editor', 'teacher'],
-    items: [
-      { id: 'create-student', label: 'Create', icon: 'pi pi-plus', routerLink: '/common/student-add-edit', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
-      { id: 'list-students', label: 'List', icon: 'pi pi-list', routerLink: '/common/student-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
-      { id: 'new-registered', label: 'New Registered', icon: 'pi pi-list', routerLink: '/common/student-new-register-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
-    ]
-  },
+
   // Students Dashboard
   {
     id: 'sDashboard',
@@ -101,6 +75,36 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     showWhenLoggedIn: true,
     roles: ['admin', 'student'],
   },
+
+  {
+    id: 'users',
+    label: 'Users',
+    icon: 'pi pi-users',
+    roles: ['admin'],
+    visible: false,
+    public: false,
+    showWhenLoggedIn: true,
+    items: [
+      { id: 'create-user', label: 'Create', icon: 'pi pi-user-plus', routerLink: '/admin/user-add-edit',visible:false, public:false, showWhenLoggedIn: true, roles: ['admin'] },
+      { id: 'list-users', label: 'List', icon: 'pi pi-list', routerLink: '/admin/user-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin'] }
+    ]    
+  },
+  
+  {
+    id: 'students',
+    label: 'Students',
+    icon: 'pi pi-graduation-cap',
+    visible: false,
+    public: false,
+    showWhenLoggedIn: true,
+    roles: ['admin', 'editor', 'teacher'],
+    items: [
+      { id: 'create-student', label: 'Create', icon: 'pi pi-plus', routerLink: '/common/student-add-edit', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
+      { id: 'list-students', label: 'List', icon: 'pi pi-list', routerLink: '/common/student-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
+      { id: 'new-registered', label: 'New Registered', icon: 'pi pi-folder', routerLink: '/common/student-new-register-list', visible:false, public:false, showWhenLoggedIn: true, roles: ['admin', 'editor', 'teacher'] },
+    ]
+  },
+  
   {
     id: 'uploadFiles',
     label: 'Upload Files',
@@ -161,6 +165,7 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     icon: 'pi pi-sign-in',
     routerLink: '/login',
     queryParams: { mode: 'login' },
+    routerLinkActiveOptions: { exact: true },         // /login?mode=login only
     visible: false,
     public: true,
     showWhenLoggedIn: false,
@@ -172,6 +177,7 @@ export const sidebarMenuItems: RoleMenuItem[] = [
     icon: 'pi pi-user-plus',
     routerLink: '/login',
     queryParams: { mode: 'register' },
+    routerLinkActiveOptions: { exact: true },         // /login?mode=register only
     visible: false,
     public: true,
     showWhenLoggedIn: false,

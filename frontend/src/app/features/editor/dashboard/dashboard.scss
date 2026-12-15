@@ -201,7 +201,7 @@
 // ── Content grid ──────────────────────────────────────────────────────────────
 .ed-grid {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 1rem;
   align-items: start;
 }
@@ -484,7 +484,42 @@
 // ── Responsive ────────────────────────────────────────────────────────────────
 @media (max-width: 1024px) {
   .ed-metrics { grid-template-columns: repeat(2, 1fr); }
-  .ed-grid { grid-template-columns: 1fr; }
+  .ed-grid { 
+    display: flex;
+
+    .ed-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-width: 300px;
+    }
+    .ed-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      flex-grow: 1;
+    }
+  }
+}
+
+@media (max-width: 864px) {
+  .ed-grid { 
+    display: flex;
+    flex-direction: column;
+
+    .ed-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      min-width: 100%;
+    }
+    .ed-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      width: 100%;
+    }
+   }
 }
 
 @media (max-width: 640px) {
