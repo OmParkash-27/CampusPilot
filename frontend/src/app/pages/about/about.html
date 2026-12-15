@@ -1,65 +1,564 @@
-<div class="about-container p-3 bg-gray-100 ">
-  <p-card class="lg:w-11 xl:w-8 overflow-auto">
-    <h1 class="text-center">About CampusPilot</h1>
-    <p class="intro">
-      <strong>CampusPilot</strong> is a role-based campus management platform
-      designed to streamline communication, data handling, and user interaction
-      within an educational institution.
-    </p>
+<div class="ap-page">
 
-    <h2>Main Roles & Permissions</h2>
-    <ul>
-      <li>
-        <strong>Admin:</strong> Full access to the system, including managing
-        all users, assigning roles, and configuring settings.
-      </li>
-      <li>
-        <strong>Editor:</strong> Can create, update and add details of new registered students, but cannot delete
-        students.
-      </li>
-      <li>
-        <strong>Teacher:</strong> Can create new students and add details of new registered students, typically for
-        academic purposes.
-      </li>
-      <li>
-        <strong>Student:</strong> Can log in to view and update their profile,
-        and access personalized academic data.
-      </li>
-    </ul>
+  <!-- ════════════════════════════════════════════════════════
+       HERO
+  ════════════════════════════════════════════════════════ -->
+  <header class="ap-hero" aria-label="About CampusPilot">
+    <!-- Decorative orbs -->
+    <div class="ap-hero__orb ap-hero__orb--1" aria-hidden="true"></div>
+    <div class="ap-hero__orb ap-hero__orb--2" aria-hidden="true"></div>
+    <div class="ap-hero__orb ap-hero__orb--3" aria-hidden="true"></div>
 
-    <h2>Key Features</h2>
-    <ul>
-      <li>Role-based dashboards with unique menu items for each user type</li>
-      <li>Responsive design for mobile, tablet, and desktop</li>
-      <li>Secure authentication and role management</li>
-      <li>Automatic redirection to the home page on first visit</li>
-    </ul>
+    <div class="ap-hero__inner">
+      <span class="ap-eyebrow">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        About the Platform
+      </span>
 
-    <h2>Dashboards & Navigation</h2>
-    <p>
-      Each role has its own dashboard and menu bar, showing only the features
-      relevant to their permissions. This ensures a simple, focused, and
-      secure experience.
-    </p>
+      <h1 class="ap-hero__title">
+        Campus<span class="ap-hero__accent">Pilot</span>
+      </h1>
 
-    <h2>How It Works</h2>
-    <ol>
-      <li>New users register via the platform.</li>
-      <li>
-        Admin reviews the account and assigns the appropriate role (default is
-        Student).
-      </li>
-      <li>
-        If student details exist, no one can change its role.
-      </li>
-      <li>Upon login, the user is redirected to their dashboard acc to role.</li>
-    </ol>
-
-    <div class="text-center mt-4">
-      <p>
-        For more information or support, please contact
-        <a href="#">support@campuspilot.com</a>.
+      <p class="ap-hero__sub">
+        A role-based campus management system that centralises student records,
+        user administration, and document storage for educational institutions —
+        built on a modern, secure, full-stack foundation.
       </p>
+
+      <!-- Stat strip -->
+      <div class="ap-hero__stats" role="list">
+        <div class="ap-hero__stat" role="listitem">
+          <span class="ap-hero__stat-value">4</span>
+          <span class="ap-hero__stat-label">User Roles</span>
+        </div>
+        <div class="ap-hero__stat-sep" aria-hidden="true"></div>
+        <div class="ap-hero__stat" role="listitem">
+          <span class="ap-hero__stat-value">4</span>
+          <span class="ap-hero__stat-label">Courses Supported</span>
+        </div>
+        <div class="ap-hero__stat-sep" aria-hidden="true"></div>
+        <div class="ap-hero__stat" role="listitem">
+          <span class="ap-hero__stat-value">JWT</span>
+          <span class="ap-hero__stat-label">Cookie Auth</span>
+        </div>
+        <div class="ap-hero__stat-sep" aria-hidden="true"></div>
+        <div class="ap-hero__stat" role="listitem">
+          <span class="ap-hero__stat-value">Cloud</span>
+          <span class="ap-hero__stat-label">File Storage</span>
+        </div>
+      </div>
     </div>
-  </p-card>
+  </header>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       INTRO + VISION  (two-column)
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section ap-section--alt" aria-labelledby="vision-heading">
+    <div class="ap-container ap-two-col">
+
+      <div class="ap-col-text">
+        <span class="ap-label">What is CampusPilot?</span>
+        <h2 id="vision-heading" class="ap-heading">Built to simplify campus operations</h2>
+        <p class="ap-body-text">
+          CampusPilot replaces fragmented spreadsheets and disconnected tools with a single,
+          secure platform. Every stakeholder — from the administrator to the enrolled student —
+          works within a focused, permission-appropriate workspace tailored to their role.
+        </p>
+        <ul class="ap-checklist">
+          <li>
+            <i class="pi pi-check-circle ap-checklist__icon" aria-hidden="true"></i>
+            Centralise student lifecycle management from registration to graduation
+          </li>
+          <li>
+            <i class="pi pi-check-circle ap-checklist__icon" aria-hidden="true"></i>
+            Enforce clear role boundaries — each user sees exactly what they need
+          </li>
+          <li>
+            <i class="pi pi-check-circle ap-checklist__icon" aria-hidden="true"></i>
+            Provide real-time analytics so staff can act on accurate data
+          </li>
+          <li>
+            <i class="pi pi-check-circle ap-checklist__icon" aria-hidden="true"></i>
+            Store all academic documents securely in the cloud with full audit trails
+          </li>
+        </ul>
+      </div>
+
+      <div class="ap-col-visual">
+        <div class="ap-vision-card">
+          <div class="ap-vision-card__header">
+            <div class="ap-vision-card__icon">
+              <i class="pi pi-bullseye"></i>
+            </div>
+            <h3>Vision</h3>
+          </div>
+          <p>One platform for every campus stakeholder, with zero friction and total security.</p>
+        </div>
+        <div class="ap-vision-card">
+          <div class="ap-vision-card__header">
+            <div class="ap-vision-card__icon ap-vision-card__icon--green">
+              <i class="pi pi-shield"></i>
+            </div>
+            <h3>Mission</h3>
+          </div>
+          <p>Deliver a production-grade, role-aware system that grows with your institution.</p>
+        </div>
+        <div class="ap-vision-card">
+          <div class="ap-vision-card__header">
+            <div class="ap-vision-card__icon ap-vision-card__icon--purple">
+              <i class="pi pi-star"></i>
+            </div>
+            <h3>Principles</h3>
+          </div>
+          <p>Secure by design. Role-enforced at every layer. No invented data, no shortcuts.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       USER ROLES
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section" aria-labelledby="roles-heading">
+    <div class="ap-container">
+
+      <div class="ap-section__head">
+        <span class="ap-label">Access control</span>
+        <h2 id="roles-heading" class="ap-heading ap-heading--center">Four distinct roles</h2>
+        <p class="ap-sub ap-sub--center">
+          Each role is enforced at both the Express API middleware and Angular route-guard levels —
+          the UI adapts automatically to whoever is logged in.
+        </p>
+      </div>
+
+      <div class="ap-roles-grid">
+
+        <div class="ap-role-card ap-role-card--admin">
+          <div class="ap-role-card__top">
+            <div class="ap-role-card__icon">
+              <i class="pi pi-verified"></i>
+            </div>
+            <div class="ap-role-card__badge">Full Access</div>
+          </div>
+          <h3 class="ap-role-card__name">Admin</h3>
+          <p class="ap-role-card__desc">
+            Manages all users and students, activates accounts, assigns roles,
+            views all dashboards, and can delete records. Can view any student's profile.
+          </p>
+          <ul class="ap-role-card__perms">
+            <li><i class="pi pi-check" aria-hidden="true"></i> Manage all users &amp; roles</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> Full student CRUD + delete</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> All dashboards &amp; analytics</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> View any student profile</li>
+          </ul>
+        </div>
+
+        <div class="ap-role-card ap-role-card--editor">
+          <div class="ap-role-card__top">
+            <div class="ap-role-card__icon">
+              <i class="pi pi-pencil"></i>
+            </div>
+            <div class="ap-role-card__badge">Create &amp; Edit</div>
+          </div>
+          <h3 class="ap-role-card__name">Editor</h3>
+          <p class="ap-role-card__desc">
+            Creates and edits student profiles. Can complete profiles for self-registered
+            students. Cannot delete student records.
+          </p>
+          <ul class="ap-role-card__perms">
+            <li><i class="pi pi-check" aria-hidden="true"></i> Create new students</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> Edit all student records</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> View all student data</li>
+            <li><i class="pi pi-times ap-role-card__perms--no" aria-hidden="true"></i> Cannot delete records</li>
+          </ul>
+        </div>
+
+        <div class="ap-role-card ap-role-card--teacher">
+          <div class="ap-role-card__top">
+            <div class="ap-role-card__icon">
+              <i class="pi pi-user-edit"></i>
+            </div>
+            <div class="ap-role-card__badge">Create Only</div>
+          </div>
+          <h3 class="ap-role-card__name">Teacher</h3>
+          <p class="ap-role-card__desc">
+            Creates new student records and completes profiles for self-registered students.
+            Same creation capabilities as Editor.
+          </p>
+          <ul class="ap-role-card__perms">
+            <li><i class="pi pi-check" aria-hidden="true"></i> Create new students</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> Add details to pending accounts</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> View all student data</li>
+            <li><i class="pi pi-times ap-role-card__perms--no" aria-hidden="true"></i> Cannot delete records</li>
+          </ul>
+        </div>
+
+        <div class="ap-role-card ap-role-card--student">
+          <div class="ap-role-card__top">
+            <div class="ap-role-card__icon">
+              <i class="pi pi-graduation-cap"></i>
+            </div>
+            <div class="ap-role-card__badge">Own Data</div>
+          </div>
+          <h3 class="ap-role-card__name">Student</h3>
+          <p class="ap-role-card__desc">
+            Views own profile, dashboard, and uploaded documents. Self-uploads files.
+            New registrations start inactive until an Admin activates the account.
+          </p>
+          <ul class="ap-role-card__perms">
+            <li><i class="pi pi-check" aria-hidden="true"></i> View own profile</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> Upload documents &amp; photos</li>
+            <li><i class="pi pi-check" aria-hidden="true"></i> View own documents</li>
+            <li><i class="pi pi-times ap-role-card__perms--no" aria-hidden="true"></i> No access to other records</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       KEY FEATURES
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section ap-section--alt" aria-labelledby="features-heading">
+    <div class="ap-container">
+
+      <div class="ap-section__head">
+        <span class="ap-label">Platform capabilities</span>
+        <h2 id="features-heading" class="ap-heading ap-heading--center">Everything that is actually built</h2>
+        <p class="ap-sub ap-sub--center">
+          No invented statistics or placeholder features — every item below is implemented and functional in code.
+        </p>
+      </div>
+
+      <div class="ap-features-grid">
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--blue">
+            <i class="pi pi-lock"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Secure Authentication</h3>
+          <p class="ap-feat-card__desc">Cookie-based JWT with 15-min access tokens, 30-min refresh tokens, automatic rotation, and progressive lockout (3/6/9 attempts → permanent block at 10).</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--purple">
+            <i class="pi pi-desktop"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Session Management</h3>
+          <p class="ap-feat-card__desc">Every login is tracked by device and IP. Users can view all active sessions and revoke any individual session or all sessions simultaneously.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--teal">
+            <i class="pi pi-users"></i>
+          </div>
+          <h3 class="ap-feat-card__title">User &amp; Student Management</h3>
+          <p class="ap-feat-card__desc">Full CRUD for users and students. Multi-course enrolment, guardian details, address, audit trail (createdBy / updatedBy), and cascade delete.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--amber">
+            <i class="pi pi-cloud-upload"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Document Uploads</h3>
+          <p class="ap-feat-card__desc">Images and PDFs stored securely on Cloudinary (2 MB limit). Structured metadata per file. Transactional rollback ensures no orphaned uploads on failure.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--green">
+            <i class="pi pi-chart-bar"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Analytics Dashboards</h3>
+          <p class="ap-feat-card__desc">Role-specific dashboards with doughnut, bar, line, and polar charts. Admin sees institution-wide stats; Editors and Teachers see their own activity.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--red">
+            <i class="pi pi-verified"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Admin Approval Workflow</h3>
+          <p class="ap-feat-card__desc">New registrations are inactive by default. Admins review a dedicated pending-registrations list to activate accounts and complete student profiles.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--indigo">
+            <i class="pi pi-bars"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Adaptive Navigation</h3>
+          <p class="ap-feat-card__desc">Resizable, collapsible sidebar that shows only the menu items for the logged-in role. Width persists in localStorage. Breadcrumbs update automatically on every route.</p>
+        </div>
+
+        <div class="ap-feat-card">
+          <div class="ap-feat-card__icon ap-feat-card__icon--cyan">
+            <i class="pi pi-key"></i>
+          </div>
+          <h3 class="ap-feat-card__title">Typing Lab</h3>
+          <p class="ap-feat-card__desc">Interactive typing-practice tool with five character modes, configurable timing, live stats, and session results. Restricted to desktop devices only (≥ 900 px).</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       HOW IT WORKS (timeline)
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section" aria-labelledby="howitworks-heading">
+    <div class="ap-container">
+
+      <div class="ap-section__head">
+        <span class="ap-label">Getting started</span>
+        <h2 id="howitworks-heading" class="ap-heading ap-heading--center">How it works</h2>
+        <p class="ap-sub ap-sub--center">
+          From first registration to a fully active workspace in four steps.
+        </p>
+      </div>
+
+      <div class="ap-timeline">
+
+        <div class="ap-timeline__item">
+          <div class="ap-timeline__left">
+            <div class="ap-timeline__circle">1</div>
+            <div class="ap-timeline__line" aria-hidden="true"></div>
+          </div>
+          <div class="ap-timeline__card">
+            <div class="ap-timeline__card-icon">
+              <i class="pi pi-user-plus"></i>
+            </div>
+            <div>
+              <h3 class="ap-timeline__card-title">Register</h3>
+              <p class="ap-timeline__card-desc">
+                A new user submits the registration form with optional profile picture.
+                The account is created with the Student role and starts as inactive.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ap-timeline__item">
+          <div class="ap-timeline__left">
+            <div class="ap-timeline__circle">2</div>
+            <div class="ap-timeline__line" aria-hidden="true"></div>
+          </div>
+          <div class="ap-timeline__card">
+            <div class="ap-timeline__card-icon">
+              <i class="pi pi-shield"></i>
+            </div>
+            <div>
+              <h3 class="ap-timeline__card-title">Admin Activation</h3>
+              <p class="ap-timeline__card-desc">
+                An Admin reviews the pending-registrations list, activates the account,
+                confirms or changes the role, and completes the student profile if applicable.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ap-timeline__item">
+          <div class="ap-timeline__left">
+            <div class="ap-timeline__circle">3</div>
+            <div class="ap-timeline__line" aria-hidden="true"></div>
+          </div>
+          <div class="ap-timeline__card">
+            <div class="ap-timeline__card-icon">
+              <i class="pi pi-sign-in"></i>
+            </div>
+            <div>
+              <h3 class="ap-timeline__card-title">Login</h3>
+              <p class="ap-timeline__card-desc">
+                The user logs in and receives two httpOnly cookies (access + refresh tokens).
+                They are redirected to the dashboard appropriate for their role.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ap-timeline__item ap-timeline__item--last">
+          <div class="ap-timeline__left">
+            <div class="ap-timeline__circle">4</div>
+          </div>
+          <div class="ap-timeline__card">
+            <div class="ap-timeline__card-icon">
+              <i class="pi pi-microsoft"></i>
+            </div>
+            <div>
+              <h3 class="ap-timeline__card-title">Role-scoped workspace</h3>
+              <p class="ap-timeline__card-desc">
+                Each role sees only their relevant dashboard, menu items, and data.
+                Navigation adapts automatically — no manual configuration needed.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       TECH STACK
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section ap-section--alt" aria-labelledby="tech-heading">
+    <div class="ap-container">
+
+      <div class="ap-section__head">
+        <span class="ap-label">Under the hood</span>
+        <h2 id="tech-heading" class="ap-heading ap-heading--center">Technology stack</h2>
+        <p class="ap-sub ap-sub--center">
+          A production-grade MEAN stack with modern tooling — no experimental libraries.
+        </p>
+      </div>
+
+      <div class="ap-stack-grid">
+
+        <div class="ap-stack-tier">
+          <div class="ap-stack-tier__header">
+            <div class="ap-stack-tier__icon ap-stack-tier__icon--blue">
+              <i class="pi pi-desktop"></i>
+            </div>
+            <h3>Frontend</h3>
+          </div>
+          <div class="ap-stack-tier__pills">
+            <span class="ap-pill ap-pill--blue">Angular 20</span>
+            <span class="ap-pill ap-pill--blue">Standalone Components</span>
+            <span class="ap-pill ap-pill--blue">Angular Signals</span>
+            <span class="ap-pill ap-pill--blue">PrimeNG 20 Aura</span>
+            <span class="ap-pill ap-pill--blue">PrimeFlex 4</span>
+            <span class="ap-pill ap-pill--blue">Chart.js 4</span>
+            <span class="ap-pill ap-pill--blue">PrimeIcons 7</span>
+          </div>
+        </div>
+
+        <div class="ap-stack-tier">
+          <div class="ap-stack-tier__header">
+            <div class="ap-stack-tier__icon ap-stack-tier__icon--green">
+              <i class="pi pi-server"></i>
+            </div>
+            <h3>Backend</h3>
+          </div>
+          <div class="ap-stack-tier__pills">
+            <span class="ap-pill ap-pill--green">Node.js</span>
+            <span class="ap-pill ap-pill--green">Express 5</span>
+            <span class="ap-pill ap-pill--green">MongoDB</span>
+            <span class="ap-pill ap-pill--green">Mongoose 8</span>
+            <span class="ap-pill ap-pill--green">jsonwebtoken</span>
+            <span class="ap-pill ap-pill--green">bcryptjs</span>
+            <span class="ap-pill ap-pill--green">Multer</span>
+          </div>
+        </div>
+
+        <div class="ap-stack-tier">
+          <div class="ap-stack-tier__header">
+            <div class="ap-stack-tier__icon ap-stack-tier__icon--purple">
+              <i class="pi pi-cloud"></i>
+            </div>
+            <h3>Infrastructure</h3>
+          </div>
+          <div class="ap-stack-tier__pills">
+            <span class="ap-pill ap-pill--purple">Cloudinary</span>
+            <span class="ap-pill ap-pill--purple">Docker</span>
+            <span class="ap-pill ap-pill--purple">docker-compose</span>
+            <span class="ap-pill ap-pill--purple">Winston</span>
+            <span class="ap-pill ap-pill--purple">node-cron</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       SECURITY
+  ════════════════════════════════════════════════════════ -->
+  <section class="ap-section" aria-labelledby="security-heading">
+    <div class="ap-container">
+
+      <div class="ap-section__head">
+        <span class="ap-label">Architecture &amp; security</span>
+        <h2 id="security-heading" class="ap-heading ap-heading--center">Security highlights</h2>
+        <p class="ap-sub ap-sub--center">
+          Every layer of the system is hardened by design — not patched after the fact.
+        </p>
+      </div>
+
+      <div class="ap-security-grid">
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-lock"></i>
+          </div>
+          <h4 class="ap-sec-card__title">httpOnly Cookies</h4>
+          <p class="ap-sec-card__desc">Tokens are never accessible to JavaScript, eliminating XSS token theft regardless of injection vulnerabilities.</p>
+        </div>
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-database"></i>
+          </div>
+          <h4 class="ap-sec-card__title">Hashed Refresh Tokens</h4>
+          <p class="ap-sec-card__desc">Refresh tokens are bcrypt-hashed before storage. Raw tokens are never persisted — a leaked database cannot be used to forge sessions.</p>
+        </div>
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-sync"></i>
+          </div>
+          <h4 class="ap-sec-card__title">Atomic Token Rotation</h4>
+          <p class="ap-sec-card__desc">Concurrent requests cannot trigger duplicate rotations. Database-level JTI guards and an in-process lock prevent race conditions.</p>
+        </div>
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-shield"></i>
+          </div>
+          <h4 class="ap-sec-card__title">API-Level Role Enforcement</h4>
+          <p class="ap-sec-card__desc">Every protected route uses server-side middleware. Frontend guards are supplementary — the API never trusts the client.</p>
+        </div>
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-file-check"></i>
+          </div>
+          <h4 class="ap-sec-card__title">File Validation</h4>
+          <p class="ap-sec-card__desc">Both file extension and MIME type are verified before any upload is accepted. Unexpected fields are rejected outright by Multer.</p>
+        </div>
+
+        <div class="ap-sec-card">
+          <div class="ap-sec-card__icon">
+            <i class="pi pi-replay"></i>
+          </div>
+          <h4 class="ap-sec-card__title">Transactional Cascades</h4>
+          <p class="ap-sec-card__desc">Related records (User + Student, DB + Cloudinary) are deleted atomically. Failed transactions roll back automatically, preventing orphaned data.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════
+       FOOTER / CONTACT
+  ════════════════════════════════════════════════════════ -->
+  <footer class="ap-footer" aria-label="Contact and copyright">
+    <div class="ap-footer__inner">
+      <div class="ap-footer__brand">
+        <span class="ap-footer__logo">Campus<strong>Pilot</strong></span>
+        <p class="ap-footer__tagline">Role-based campus management, built right.</p>
+      </div>
+      <div class="ap-footer__contact">
+        <i class="pi pi-envelope ap-footer__icon" aria-hidden="true"></i>
+        <a href="mailto:campuspilotsupport@gmail.com">campuspilotsupport@gmail.com</a>
+      </div>
+    </div>
+    <p class="ap-footer__copy">© 2025 CampusPilot. All rights reserved.</p>
+  </footer>
+
 </div>
