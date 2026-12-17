@@ -209,7 +209,11 @@ export class StudentPicker implements OnInit {
     this.visibleChange.emit(false);
   }
 
-  getStatusSeverity(status: boolean): 'success' | 'danger' {
-    return status ? 'success' : 'danger';
+  // getStatusSeverity(status: boolean): 'success' | 'danger' {
+  //   return status ? 'success' : 'danger';
+  // }
+
+  getCourseStatusSeverity(status: string): 'success' | 'danger' {
+    return status == 'active' ? 'success' : (status == 'inactive' ? 'danger' : 'success')
   }
 }
