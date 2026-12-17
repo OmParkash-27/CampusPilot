@@ -145,7 +145,12 @@
             @if (student.courses.length) {
               <div class="sp-row__courses">
                 @for (c of student.courses; track c.course) {
-                  <span class="sp-course-tag">{{ c.course }} {{ c.batchYear }}</span>
+                  <span class="sp-course-tag">{{ c.course }} {{ c.batchYear }}
+                  </span>
+                  <!-- <p-tag
+                    [value]="c.status == 'active' ? 'Active' : (c.status == 'inactive' ? 'Inactive' : 'Graduate')"
+                    [severity]="getCourseStatusSeverity(c.status)">
+                  </p-tag> -->
                 }
               </div>
             }
@@ -153,9 +158,13 @@
 
           <!-- Status + action -->
           <div class="sp-row__right">
-            <p-tag
+            <!-- <p-tag
               [value]="student.user.status ? 'Active' : 'Inactive'"
               [severity]="getStatusSeverity(student.user.status)">
+            </p-tag> -->
+            <p-tag
+              [value]="student.courses[student.courses.length-1].status == 'active' ? 'Active' : (student.courses[student.courses.length-1].status == 'inactive' ? 'Inactive' : 'Graduate')"
+              [severity]="getCourseStatusSeverity(student.courses[student.courses.length-1].status)">
             </p-tag>
             <span class="sp-row__select-hint">
               <i class="pi pi-angle-right"></i>

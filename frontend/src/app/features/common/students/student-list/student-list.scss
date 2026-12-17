@@ -4,12 +4,11 @@
 
 ::ng-deep .p-datatable-table-container {
   overflow: auto;
-  min-height: calc(100vh - 352px);
+  max-height: calc(100vh - 345px);
+  min-height: calc(100vh - 345px);
 }
 
 .list-card {
-  max-height: calc(100% - 41px);
-  overflow: auto;
   margin: 3px;
   padding: 1rem;
   background: var(--form-card-bg, #fff);
